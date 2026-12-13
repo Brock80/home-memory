@@ -24,7 +24,7 @@ async function HomeList() {
       <ul className="mt-3 space-y-2">
         {homes.map((h) => (
           <li key={h.id}>
-            <Link href={`/homes/${h.id}/electrical`} className="text-lg underline">
+            <Link href={`/homes/${h.id}`} className="text-lg underline">
               {h.nickname}
             </Link>{" "}
             <span className="opacity-60">

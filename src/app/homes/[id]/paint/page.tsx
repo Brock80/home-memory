@@ -6,7 +6,7 @@ import { paintsByRoom, roomsMissingPaint, swatchInk } from "@/lib/home";
 
 export default function PaintPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:pb-10">
       <Suspense fallback={<p className="opacity-60">Loading paint colors…</p>}>
         <Paint params={params} />
       </Suspense>
@@ -32,7 +32,7 @@ async function Paint({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <h1 className="text-4xl font-bold">Paint colors</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">Paint colors</h1>
       <p className="mt-1 opacity-70">
         {home.nickname} · {home.paints.length} colors in {rooms.length} rooms
       </p>

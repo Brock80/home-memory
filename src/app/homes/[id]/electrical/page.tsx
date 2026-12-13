@@ -7,8 +7,8 @@ import { itemsByRoom, ungroundedOutlets } from "@/lib/home";
 
 export default function ElectricalPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="text-4xl font-bold">Electrical panel</h1>
+    <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:pb-10">
+      <h1 className="text-3xl font-bold sm:text-4xl">Electrical panel</h1>
       <Suspense fallback={<p className="mt-4 opacity-60">Loading panel…</p>}>
         <Electrical params={params} />
       </Suspense>
