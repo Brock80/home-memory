@@ -27,7 +27,10 @@ async function HomeList() {
             <Link href={`/homes/${h.id}/electrical`} className="text-lg underline">
               {h.nickname}
             </Link>{" "}
-            <span className="opacity-60">· Electrical panel</span>
+            <span className="opacity-60">
+              · <Link href={`/homes/${h.id}/electrical`} className="underline">Electrical</Link> ·{" "}
+              <Link href={`/homes/${h.id}/paint`} className="underline">Paint</Link>
+            </span>
           </li>
         ))}
       </ul>

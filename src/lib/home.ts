@@ -18,7 +18,7 @@ export interface CircuitItem { room: string; kind: "outlet" | "light" | "applian
 export interface Breaker { position: number; amps?: number; label?: string; items: CircuitItem[] }
 export interface Quirk { area: string; description: string; status: "open" | "watching" | "fixed"; notedOn: string }
 export interface Job { kind: "repair" | "renovation" | "maintenance"; doneOn?: string; area?: string; description: string; company?: string; costCents?: number; receiptIds?: string[] }
-export interface Paint { room: string; surface?: string; brand: string; colorName?: string; colorCode?: string; sheen?: string; purchasedWhere?: string; leftoverLocation?: string }
+export interface Paint { room: string; surface?: string; brand: string; colorName?: string; colorCode?: string; sheen?: string; hex?: string; purchasedWhere?: string; purchasedOn?: string; leftoverLocation?: string }
 export interface Shutoff { kind: "water" | "gas" | "power" | "other"; location?: string; photoId?: string }
 
 export interface Home {
@@ -121,4 +121,23 @@ export function itemsByRoom(h: Home): { room: string; items: (CircuitItem & { br
 /** Outlets known to be ungrounded, so the owner can see them at a glance. */
 export function ungroundedOutlets(h: Home): (CircuitItem & { breaker: number })[] {
   return h.breakers.flatMap((b) => b.items.filter((i) => i.kind === "outlet" && i.grounded === false).map((i) => ({ ...i, breaker: b.position })));
+}
+
+/** Paint grouped by room, in the home's room order. Rooms with no paint are left out. */
+export function paintsByRoom(h: Home): { room: string; paints: Paint[] }[] {
+  return h.rooms.map((room) => ({ room, paints: h.paints.filter((p) => p.room === room) })).filter((r) => r.paints.length > 0);
+}
+
+/** Rooms that have no paint recorded yet, for the "still to fill in" list. */
+export function roomsMissingPaint(h: Home): string[] {
+  return h.rooms.filter((r) => !h.paints.some((p) => p.room === r));
+}
+
+/** Text color that stays readable on a swatch. */
+export function swatchInk(hex: string): "#111" | "#fff" {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return "#111";
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? "#111" : "#fff";
 }

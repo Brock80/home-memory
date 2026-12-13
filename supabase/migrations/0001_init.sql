@@ -93,7 +93,7 @@ create table jobs (
 create table paints (                       -- tier 3
   id uuid primary key default gen_random_uuid(),
   room_id uuid not null references rooms(id) on delete cascade,
-  surface text, brand text not null, color_name text, color_code text, sheen text,
+  surface text, brand text not null, color_name text, color_code text, sheen text, color_hex text,
   purchased_where text, purchased_on date, leftover_location text
 );
 

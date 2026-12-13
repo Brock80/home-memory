@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import HomeNav from "@/components/HomeNav";
 import PanelMap from "@/components/PanelMap";
 import { DEMO_USER, getHomeSection } from "@/lib/data";
 import { itemsByRoom, ungroundedOutlets } from "@/lib/home";
@@ -8,10 +8,7 @@ import { itemsByRoom, ungroundedOutlets } from "@/lib/home";
 export default function ElectricalPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <Link href="/" className="text-sm underline">
-        All homes
-      </Link>
-      <h1 className="mt-2 text-4xl font-bold">Electrical panel</h1>
+      <h1 className="text-4xl font-bold">Electrical panel</h1>
       <Suspense fallback={<p className="mt-4 opacity-60">Loading panel…</p>}>
         <Electrical params={params} />
       </Suspense>
@@ -33,6 +30,7 @@ async function Electrical({ params }: { params: Promise<{ id: string }> }) {
       <p className="mt-1 opacity-70">
         {home.nickname} · {home.panel?.brand}, {home.panel?.mainAmps}A main · {home.panel?.location}
       </p>
+      <HomeNav id={home.id} current="electrical" />
       {ungrounded.length > 0 && (
         <p className="mt-4 rounded-xl bg-amber-100 px-4 py-3 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
           {ungrounded.length} outlets are marked ungrounded. Use a surge strip for electronics there.

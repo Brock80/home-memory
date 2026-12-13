@@ -8,6 +8,15 @@ const b = (position: number, amps: number, label: string, items: [string, Breake
   items: items.map(([room, kind, description, grounded]) => ({ room, kind, description, grounded })),
 });
 
+const PAINTS_LARKSPUR: Home["paints"] = [
+  { room: "Living room", surface: "Walls", brand: "Sherwin-Williams", colorName: "Agreeable Gray", colorCode: "SW 7029", sheen: "Eggshell", hex: "#d1cbc1", purchasedWhere: "Hardware store on Main", purchasedOn: "2023-05", leftoverLocation: "Basement shelf B, about half a gallon" },
+  { room: "Living room", surface: "Trim", brand: "Benjamin Moore", colorName: "Chantilly Lace", colorCode: "OC-65", sheen: "Semi-gloss", hex: "#f4f3ee", purchasedWhere: "Paint shop", purchasedOn: "2023-05", leftoverLocation: "Basement shelf B, 1 qt" },
+  { room: "Kitchen", surface: "Walls", brand: "Behr", colorName: "Blank Canvas", colorCode: "DC-003", sheen: "Satin", hex: "#f1eadb", purchasedWhere: "Big-box store", purchasedOn: "2023-04" },
+  { room: "Primary bedroom", surface: "Walls", brand: "Benjamin Moore", colorName: "Hale Navy", colorCode: "HC-154", sheen: "Matte", hex: "#434c56", purchasedWhere: "Paint shop", purchasedOn: "2024-02", leftoverLocation: "Closet top shelf, 1 qt" },
+  { room: "Bedroom 2", surface: "Walls", brand: "Valspar", colorName: "Golden Wheat", colorCode: "3007-9C", sheen: "Eggshell", hex: "#e1c38a", purchasedWhere: "Big-box store", purchasedOn: "2022-08", leftoverLocation: "Basement shelf A, about a quarter gallon" },
+  { room: "Bathroom", surface: "Walls", brand: "Sherwin-Williams", colorName: "Sea Salt", colorCode: "SW 6204", sheen: "Satin", hex: "#cdd8cc", purchasedWhere: "Hardware store on Main", purchasedOn: "2025-10", leftoverLocation: "Under the sink, 1 qt" },
+];
+
 export const SAMPLE_HOMES: Home[] = [
   {
     id: "larkspur",
@@ -33,7 +42,7 @@ export const SAMPLE_HOMES: Home[] = [
     ],
     quirks: [],
     jobs: [],
-    paints: [],
+    paints: PAINTS_LARKSPUR,
     shutoffs: [],
     interiorPhotoIds: [],
     members: [{ userId: "demo", role: "owner", sections: [], canEdit: true }],
@@ -55,7 +64,7 @@ export const SAMPLE_HOMES: Home[] = [
     ],
     quirks: [],
     jobs: [],
-    paints: [],
+    paints: [{ room: "Living room", surface: "Walls", brand: "Benjamin Moore", colorName: "Pale Oak", colorCode: "OC-20", sheen: "Eggshell", hex: "#ddd5c7", purchasedWhere: "Paint shop", purchasedOn: "2025-04", leftoverLocation: "Laundry shelf, 1 gal" }],
     shutoffs: [],
     interiorPhotoIds: [],
     members: [{ userId: "demo", role: "owner", sections: [], canEdit: true }],
