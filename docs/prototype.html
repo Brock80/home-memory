@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home memory prototype</title>
+<meta name="claude:search" content="A clickable prototype of a private home record website, filled with sample homes. Owners browse a breaker panel map, open house quirks, a repair and renovation history with contractors, paint colors by room, emergency shutoffs, sharing, and a transfer-at-sale preview. It looks like a home maintenance web app with a dark teal sidebar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1716);--panel:light-dark(#f3f5f4,#18211f);--line:light-dark(#dde3e1,#2a3533);
+--ink:light-dark(#14201e,#e8efed);--mute:light-dark(#566563,#9db0ac);
+--side:#0f4c4a;--side2:#0b3a38;--sideInk:#e9f5f3;--acc:#ff6b4a;--accInk:#ffffff;
+--ok:light-dark(#1d7a4f,#5fd39a);--warn:light-dark(#a35a00,#ffb562);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100%}
+nav.side{background:var(--side);color:var(--sideInk);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{font:700 22px Outfit,sans-serif;padding:4px 10px 16px;display:flex;gap:10px;align-items:center}
+.brand svg{flex:none}
+nav.side a{color:var(--sideInk);text-decoration:none;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center;gap:10px;opacity:.85}
+nav.side a:hover{background:var(--side2);opacity:1}
+nav.side a.on{background:var(--acc);color:var(--accInk);opacity:1;font-weight:600}
+nav.side .grp{font-size:13px;opacity:.6;padding:14px 12px 4px}
+.badge{margin-left:auto;background:rgba(255,255,255,.18);border-radius:20px;padding:0 8px;font-size:13px}
+nav.side a.on .badge{background:rgba(0,0,0,.18)}
+.sample{margin-top:auto;font-size:13px;opacity:.7;padding:16px 12px 0}
+main{padding:24px max(4vw,16px) 56px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.top select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+.sub{color:var(--mute);margin:6px 0 0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--panel);border-radius:14px;padding:18px}
+.big{font:700 40px Outfit,sans-serif;line-height:1}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--line)}
+.pill.open{background:var(--acc);color:#fff}.pill.watch{background:light-dark(#ffe2b8,#5a3a10);color:light-dark(#6b3d00,#ffd8a0)}.pill.fixed{background:light-dark(#d4f0e1,#14402c);color:light-dark(#0d5435,#9fe9c2)}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--acc);color:#fff;font-weight:600}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+.mute{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* electrical */
+.elec{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.panelbox{background:linear-gradient(#8c969b,#6f797e);border-radius:16px;padding:16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 10px 0 -4px rgba(0,0,0,.18)}
+.panelbox .door{background:#2b3134;border-radius:10px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;position:relative}
+.panelbox .door::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:6px;margin-left:-3px;background:#4a5257;border-radius:3px}
+.brk{display:flex;align-items:center;gap:8px;background:#3a4246;border:0;border-radius:6px;padding:6px 8px;color:#f1f4f5;min-height:44px;text-align:left;font-size:14px;line-height:1.2}
+.brk:nth-child(even){flex-direction:row-reverse;text-align:right}
+.brk .sw{flex:none;width:26px;height:18px;border-radius:3px;background:#15191b;position:relative}
+.brk .sw::after{content:"";position:absolute;top:3px;left:3px;width:11px;height:12px;border-radius:2px;background:#d9dfe2}
+.brk .amp{font-size:12px;opacity:.7;display:block}
+.brk.on{background:var(--acc);color:#fff}
+.brk.dim{opacity:.45}
+.brk.hit{outline:3px solid #ffd54a}
+.plabel{color:#fff;font:600 13px Inter;display:flex;justify-content:space-between;margin-bottom:8px;opacity:.9}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 12px;min-height:36px;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip .g{font-size:12px;color:var(--bad);font-weight:600}
+.chip.on .g{color:#fff}
+.room{padding:12px 0;border-bottom:1px solid var(--line)}
+/* paint */
+.swatches{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.sw2{border-radius:14px;overflow:hidden;background:var(--panel)}
+.sw2 .c{height:110px;display:flex;align-items:flex-end;padding:10px;font-weight:600;font-size:14px}
+.sw2 .b{padding:12px 14px;font-size:14px}
+.sw2 .b b{font-size:16px;display:block}
+/* emergency */
+.emg{background:var(--bad);color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:16px;font-weight:600}
+.shut{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.photo{aspect-ratio:1;border-radius:12px;background:var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute);text-align:center;padding:8px}
+form.add{display:grid;gap:10px;margin-top:14px}
+form.add input,form.add select,form.add textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.warn{font-size:13px;color:var(--warn)}
+.err{color:var(--bad);font-weight:600;font-size:14px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.tick{color:var(--ok);font-weight:700}.cross{color:var(--bad);font-weight:700}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.mob{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}nav.side{flex-direction:row;overflow-x:auto;padding:10px;gap:4px;position:sticky;top:0;z-index:2}
+nav.side .grp,.sample,.brand span{display:none}.brand{padding:4px 8px}nav.side a{flex:none;white-space:nowrap}
+.elec,.split{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.shut{grid-template-columns:84px minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.brk,.chip{transition:background .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<nav class="side" id="nav">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 14 15 4l12 10v13H3z" fill="#ff6b4a"/><path d="M15 4l12 10v13H15z" fill="#e0553a"/><rect x="11" y="17" width="8" height="10" rx="1" fill="#0f4c4a"/></svg><span>Home Memory</span></div>
+</nav>
+<main id="main"></main>
+</div>
+<script>
+{
+const homes=[
+{id:'h1',name:'Larkspur bungalow',addr:'14 Larkspur Lane, Fairview',built:1956,
+ rooms:['Kitchen','Living room','Primary bedroom','Bedroom 2','Bathroom','Basement','Garage','Exterior'],
+ panel:{brand:'Square D QO',amps:200,where:'Basement, north wall behind the furnace'},
+ breakers:[
+  {n:1,a:20,l:'Kitchen counters (left)',it:[['Kitchen','Outlet','Counter left of sink',1],['Kitchen','Outlet','Counter by stove',1]]},
+  {n:2,a:20,l:'Kitchen counters (right)',it:[['Kitchen','Outlet','Island',1],['Kitchen','Outlet','Coffee corner',1]]},
+  {n:3,a:15,l:'Living room',it:[['Living room','Outlet','TV wall',0],['Living room','Outlet','Couch side',0],['Living room','Light','Ceiling fan',1]]},
+  {n:4,a:20,l:'Dishwasher + disposal',it:[['Kitchen','Appliance','Dishwasher',1],['Kitchen','Appliance','Disposal',1]]},
+  {n:5,a:15,l:'Bedrooms',it:[['Primary bedroom','Outlet','Both nightstands',0],['Primary bedroom','Light','Ceiling light',1],['Bedroom 2','Outlet','Desk wall',0],['Bedroom 2','Light','Ceiling light',1]]},
+  {n:6,a:30,l:'Dryer (240V)',it:[['Basement','Appliance','Clothes dryer',1]]},
+  {n:7,a:20,l:'Bathroom GFCI',it:[['Bathroom','Outlet','Vanity GFCI',1],['Exterior','Outlet','Back porch (downstream of bath GFCI)',1]]},
+  {n:8,a:30,l:'Dryer (240V)',it:[]},
+  {n:9,a:15,l:'Basement + stairs',it:[['Basement','Light','Stair light',1],['Basement','Outlet','Workbench',1],['Basement','Appliance','Sump pump',1]]},
+  {n:10,a:40,l:'Range (240V)',it:[['Kitchen','Appliance','Electric range',1]]},
+  {n:11,a:20,l:'Garage',it:[['Garage','Outlet','Freezer',1],['Garage','Light','Door opener + light',1]]},
+  {n:12,a:40,l:'Range (240V)',it:[]},
+  {n:13,a:15,l:'Furnace',it:[['Basement','Appliance','Gas furnace blower',1]]},
+  {n:14,a:15,l:'Exterior lights',it:[['Exterior','Light','Front porch',1],['Exterior','Light','Garage side flood',1]]},
+ ],
+ quirks:[
+  {area:'Primary bedroom',t:'North-wall outlets are two-prong and ungrounded. Do not run a computer there without a surge strip.',s:'open',d:'2024-03'},
+  {area:'Basement',t:'Small damp patch on the east wall after heavy rain. Gone within a day. Being watched.',s:'watch',d:'2025-05'},
+  {area:'Bathroom',t:'Tub drain is slow even after cleaning. Plumber suspects an old cast-iron trap.',s:'open',d:'2025-11'},
+  {area:'Garage',t:'Side door swells in summer and sticks. Lift up on the handle to close.',s:'watch',d:'2023-07'},
+  {area:'Kitchen',t:'Disposal tripped breaker 4 repeatedly. Fixed with a new disposal.',s:'fixed',d:'2024-09'},
+ ],
+ work:[
+  {d:'2025-10',k:'Renovation',area:'Bathroom',w:'New vanity, GFCI outlet, exhaust fan vented to roof',co:'Brightline Remodeling',cost:6400},
+  {d:'2025-06',k:'Repair',area:'Basement',w:'Regraded soil along east foundation, added downspout extension',co:'Northside Grading',cost:850},
+  {d:'2024-09',k:'Repair',area:'Kitchen',w:'Replaced failing disposal (InSinkErator 1/2 HP)',co:'Delta Flow Plumbing',cost:420},
+  {d:'2023-04',k:'Renovation',area:'Kitchen',w:'Quartz counters, island with two 20A circuits added',co:'Brightline Remodeling',cost:18200},
+  {d:'2022-11',k:'Repair',area:'Exterior',w:'Replaced 12 ft of rotted fascia and repainted',co:'Oakridge Exteriors',cost:1150},
+ ],
+ paint:[
+  {room:'Living room',surf:'Walls',br:'Sherwin-Williams',nm:'Agreeable Gray',code:'SW 7029',sh:'Eggshell',hex:'#d1cbc1',buy:'Hardware store on Main, 2023',left:'Basement shelf B, 1 gal ~half'},
+  {room:'Living room',surf:'Trim',br:'Benjamin Moore',nm:'Chantilly Lace',code:'OC-65',sh:'Semi-gloss',hex:'#f4f3ee',buy:'Paint shop, 2023',left:'Basement shelf B, 1 qt'},
+  {room:'Kitchen',surf:'Walls',br:'Behr',nm:'Blank Canvas',code:'DC-003',sh:'Satin',hex:'#f1eadb',buy:'Big-box store, 2023',left:'None kept'},
+  {room:'Primary bedroom',surf:'Walls',br:'Benjamin Moore',nm:'Hale Navy',code:'HC-154',sh:'Matte',hex:'#434c56',buy:'Paint shop, 2024',left:'Closet top shelf, 1 qt'},
+  {room:'Bathroom',surf:'Walls',br:'Sherwin-Williams',nm:'Sea Salt',code:'SW 6204',sh:'Satin',hex:'#cdd8cc',buy:'Hardware store on Main, 2025',left:'Under sink, 1 qt'},
+  {room:'Bedroom 2',surf:'Walls',br:'Valspar',nm:'Golden Wheat',code:'3007-9C',sh:'Eggshell',hex:'#e1c38a',buy:'Big-box store, 2022',left:'Basement shelf A, 1 gal ~quarter'},
+ ],
+ shut:[
+  {k:'Water main',where:'Basement, front wall, left of the water meter. Turn the red handle a quarter turn so it sits across the pipe.'},
+  {k:'Gas',where:'Outside, east side by the meter. Needs a wrench; turn the valve a quarter turn. Let the gas company turn it back on.'},
+  {k:'Power',where:'Basement panel behind the furnace. The large top breaker (200A main) cuts the whole house.'},
+ ],
+ share:[{who:'Jordan Park',role:'Co-owner',x:'No expiry',r:'Edit'},{who:'Brightline Remodeling',role:'Contractor',x:'Expires Jan 15, 2027',r:'Read: Electrical, Finishes'},{who:'House sitter',role:'Guest',x:'Expires Dec 28, 2026',r:'Read: Emergency only'}],
+ log:[['Dec 12, 2026 7:41 PM','House sitter','Viewed Emergency shutoffs'],['Dec 9, 2026 10:02 AM','Brightline Remodeling','Viewed Electrical'],['Dec 2, 2026 6:15 PM','Jordan Park','Edited Paint: Bedroom 2'],['Nov 20, 2026 8:30 AM','You','Exported full record']]
+},
+{id:'h2',name:'Cedar Row townhouse',addr:'88 Cedar Row, Unit 3, Brookvale',built:2004,
+ rooms:['Kitchen','Living room','Bedroom','Bathroom','Laundry','Patio'],
+ panel:{brand:'Siemens',amps:100,where:'Laundry closet, behind the door'},
+ breakers:[
+  {n:1,a:20,l:'Kitchen',it:[['Kitchen','Outlet','Counters (all)',1],['Kitchen','Appliance','Microwave',1]]},
+  {n:2,a:15,l:'Living + bedroom',it:[['Living room','Outlet','All outlets',1],['Bedroom','Outlet','All outlets',1],['Living room','Light','Ceiling',1]]},
+  {n:3,a:20,l:'Bathroom + patio GFCI',it:[['Bathroom','Outlet','Vanity GFCI',1],['Patio','Outlet','Patio outlet',1]]},
+  {n:4,a:30,l:'Water heater',it:[['Laundry','Appliance','Electric water heater',1]]},
+  {n:5,a:20,l:'Washer',it:[['Laundry','Appliance','Washer',1]]},
+  {n:6,a:30,l:'Water heater',it:[]},
+ ],
+ quirks:[{area:'Laundry',t:'Washer walks on spin if unbalanced. Leveling feet were adjusted once already.',s:'watch',d:'2026-02'}],
+ work:[{d:'2026-01',k:'Repair',area:'Laundry',w:'Replaced water heater anode rod and flushed tank',co:'Delta Flow Plumbing',cost:310}],
+ paint:[{room:'Living room',surf:'Walls',br:'Benjamin Moore',nm:'Pale Oak',code:'OC-20',sh:'Eggshell',hex:'#ddd5c7',buy:'Paint shop, 2025',left:'Laundry shelf, 1 gal'}],
+ shut:[{k:'Water main',where:''},{k:'Gas',where:'No gas service'},{k:'Power',where:'Laundry closet panel, top main breaker.'}],
+ share:[],log:[['Dec 1, 2026 9:00 AM','You','Created home record']]
+}];
+const tier1=/\b(alarm|wi-?fi|wifi|password|passcode|pin|lock ?code|gate code|safe|camera)\b|\b\d{4,6}#?\b|\b(?:\d[ -]?){13,16}\b/i;
+const S={h:homes[0],brk:null,qf:'all'};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mo=d=>{const [y,m]=d.split('-');return new Date(+y,+m-1,1).toLocaleDateString(undefined,{month:'short',year:'numeric'})};
+const views=[
+ ['overview','Overview'],['electrical','Electrical panel'],['quirks','Quirks & open issues'],['work','Repairs & renovations'],['paint','Paint colors'],['emergency','Emergency shutoffs'],
+ ['g','Account'],['sharing','Sharing & access log'],['transfer','Transfer at sale'],['export','Export & delete']];
+function nav(cur){
+ const h=S.h;const cnt={quirks:h.quirks.filter(q=>q.s!=='fixed').length,work:h.work.length,paint:h.paint.length,electrical:h.breakers.length};
+ $('#nav').innerHTML=$('#nav').firstElementChild.outerHTML+views.map(([k,l])=>k==='g'?`<div class="grp">${l}</div>`:`<a href="#${k}" class="${k===cur?'on':''}">${l}${cnt[k]?`<span class="badge">${cnt[k]}</span>`:''}</a>`).join('')+'<div class="sample">Sample homes and data. Nothing here is real.</div>';
+}
+function top(title,sub){
+ return `<div class="top"><div><h1>${title}</h1><p class="sub">${sub}</p></div>
+ <label class="row"><span class="mute" style="font-size:14px">Home</span><select id="home">${homes.map(x=>`<option value="${x.id}" ${x===S.h?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div>`;
+}
+const R={
+overview(){const h=S.h;
+ const checks=[['Electrical panel mapped',h.breakers.some(b=>b.it.length)],['Emergency shutoffs',h.shut.every(s=>s.where)],['Paint colors',h.paint.length>=h.rooms.length/2],['Repair history',h.work.length>0],['Quirks noted',h.quirks.length>0],['Shutoff photos',false]];
+ const done=checks.filter(c=>c[1]).length;
+ const open=h.quirks.filter(q=>q.s==='open');
+ return top(esc(h.name),`Built ${h.built} · ${h.rooms.length} rooms · ${h.panel.amps}A panel`)+
+ `<div class="grid">
+  <div class="card"><div class="big">${done}/${checks.length}</div><p class="mute" style="margin:6px 0 10px">sections filled in</p><div class="bar"><i style="width:${done/checks.length*100}%"></i></div>
+   <ul style="list-style:none;padding:0;margin:14px 0 0">${checks.map(c=>`<li><span class="${c[1]?'tick':'cross'}">${c[1]?'✓':'○'}</span> ${c[0]}</li>`).join('')}</ul></div>
+  <div class="card"><h3>Open issues</h3>${open.length?open.map(q=>`<p><b>${esc(q.area)}.</b> ${esc(q.t)}</p>`).join(''):'<p class="mute">Nothing open.</p>'}<a href="#quirks">See all quirks</a></div>
+  <div class="card"><h3>Latest work</h3>${h.work.slice(0,3).map(w=>`<p><b>${mo(w.d)}</b> · ${esc(w.area)}<br>${esc(w.w)}<br><span class="mute">${esc(w.co)}</span></p>`).join('')}<a href="#work">Full history</a></div>
+ </div>
+ <h2 style="margin:28px 0 12px">Rooms</h2>
+ <div class="chips">${h.rooms.map(r=>`<span class="chip">${esc(r)} · ${h.paint.filter(p=>p.room===r).length} colors · ${h.breakers.flatMap(b=>b.it).filter(i=>i[0]===r).length} on circuits</span>`).join('')}</div>`;
+},
+electrical(){const h=S.h,b=S.brk;
+ const sel=h.breakers.find(x=>x.n===b);
+ const rooms=h.rooms.map(r=>{const its=h.breakers.flatMap(x=>x.it.map((i,j)=>({...{room:i[0],k:i[1],l:i[2],g:i[3]},n:x.n}))).filter(i=>i.room===r);
+  return its.length?`<div class="room"><h3>${esc(r)}</h3><div class="chips" style="margin-top:8px">${its.map(i=>`<button class="chip ${i.n===b?'on':''}" data-b="${i.n}">${esc(i.k)}: ${esc(i.l)} · #${i.n}${i.k==='Outlet'&&!i.g?' <span class="g">ungrounded</span>':''}</button>`).join('')}</div></div>`:''}).join('');
+ return top('Electrical panel',`${esc(h.panel.brand)}, ${h.panel.amps}A main · ${esc(h.panel.where)}`)+
+ `<div class="elec"><div><div class="panelbox"><div class="plabel"><span>${esc(h.panel.brand)}</span><span>Main ${h.panel.amps}A</span></div><div class="door">
+ ${h.breakers.map(x=>`<button class="brk ${x.n===b?'on':''} ${b&&x.n!==b?'dim':''}" data-b="${x.n}" aria-pressed="${x.n===b}"><span class="sw"></span><span><b>${x.n}</b> ${esc(x.l)}<span class="amp">${x.a}A</span></span></button>`).join('')}
+ </div></div><p class="mute" style="font-size:14px">Tap a breaker to see everything on it. Tap an outlet or light on the right to find its breaker.</p></div>
+ <div class="card">${sel?`<div class="row" style="justify-content:space-between"><h2>Breaker ${sel.n} · ${sel.a}A</h2><button class="btn ghost" id="clr">Show all</button></div><p class="mute">${esc(sel.l)}</p>
+  ${sel.it.length?`<ul>${sel.it.map(i=>`<li><b>${esc(i[0])}</b>: ${esc(i[1])}, ${esc(i[2])}${i[1]==='Outlet'?(i[3]?' <span class="tick">grounded</span>':' <span class="cross">ungrounded</span>'):''}</li>`).join('')}</ul>`:'<p>Second half of a 240V double breaker.</p>'}`
+  :`<h2>By room</h2>${rooms}`}</div></div>`;
+},
+quirks(){const h=S.h;const f=S.qf;const list=h.quirks.filter(q=>f==='all'||q.s===f);
+ const lab={open:'Open',watch:'Watching',fixed:'Fixed'};
+ return top('Quirks & open issues','The odd things about this house that are not fixed yet, and what to watch for.')+
+ `<div class="row" style="margin-bottom:14px">${['all','open','watch','fixed'].map(k=>`<button class="chip ${f===k?'on':''}" data-qf="${k}">${k==='all'?'All':lab[k]}</button>`).join('')}</div>
+ <div class="split"><div>${list.map(q=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><b>${esc(q.area)}</b><span class="pill ${q.s}">${lab[q.s]}</span></div><p style="margin:8px 0 4px">${esc(q.t)}</p><span class="mute" style="font-size:13px">Noted ${mo(q.d)}</span></div>`).join('')||'<p class="mute">None in this filter.</p>'}</div>
+ <div class="card"><h2>Add a quirk</h2>
+ <form class="add" id="qform"><select id="qarea">${h.rooms.map(r=>`<option>${esc(r)}</option>`).join('')}</select>
+ <select id="qs"><option value="open">Open</option><option value="watch">Watching</option></select>
+ <textarea id="qt" rows="4" placeholder="What is odd, when it happens, what you have tried" required></textarea>
+ <p class="warn">Do not enter alarm codes, Wi-Fi passwords, lock codes, camera locations or card numbers. Notes are checked before saving.</p>
+ <p class="err" id="qerr" hidden></p><button class="btn">Save quirk</button></form></div></div>`;
+},
+work(){const h=S.h;const tot=h.work.reduce((a,w)=>a+w.cost,0);const cos=[...new Set(h.work.map(w=>w.co))];
+ return top('Repairs & renovations','What was done, where, and which company did it.')+
+ `<div class="grid" style="margin-bottom:18px"><div class="card"><div class="big">${h.work.length}</div><span class="mute">jobs recorded</span></div><div class="card"><div class="big">$${tot.toLocaleString()}</div><span class="mute">total recorded spend</span></div><div class="card"><div class="big">${cos.length}</div><span class="mute">companies used</span></div></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Area</th><th>What was done</th><th>Company</th><th>Cost</th></tr></thead><tbody>
+ ${h.work.map(w=>`<tr><td>${mo(w.d)}</td><td><span class="pill">${w.k}</span></td><td>${esc(w.area)}</td><td>${esc(w.w)}</td><td>${esc(w.co)}</td><td>$${w.cost.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card" style="margin-top:18px"><h2>Log a job</h2><form class="add" id="wform" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))">
+ <input id="wd" type="month" required aria-label="Month"><select id="wk"><option>Repair</option><option>Renovation</option></select>
+ <select id="wa">${h.rooms.map(r=>`<option>${esc(r)}</option>`).join('')}</select><input id="wc" placeholder="Company" list="cos" required><datalist id="cos">${cos.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ <input id="ww" placeholder="What was done" required style="grid-column:1/-1"><input id="wm" type="number" min="0" placeholder="Cost ($)"><button class="btn">Add job</button></form></div>`;
+},
+paint(){const h=S.h;
+ return top('Paint colors','Brand, color name and code, sheen, and where the leftover can is.')+
+ `<div class="swatches">${h.paint.map(p=>`<div class="sw2"><div class="c" style="background:${p.hex};color:${parseInt(p.hex.slice(1,3),16)<120?'#fff':'#222'}">${esc(p.room)} · ${esc(p.surf)}</div><div class="b"><b>${esc(p.nm)}</b>${esc(p.br)} · ${esc(p.code)}<br>${esc(p.sh)}<br><span class="mute">Bought: ${esc(p.buy)}<br>Leftover: ${esc(p.left)}</span></div></div>`).join('')}
+ <div class="sw2"><div class="c" style="background:var(--line)">+ Add a color</div><div class="b mute">Snap the can label and we fill in brand and code. (Not in this prototype.)</div></div></div>`;
+},
+emergency(){const h=S.h;
+ return top('Emergency shutoffs','A one-screen page a guest or house sitter can read in seconds.')+
+ `<div class="emg">Smell gas? Leave the house first, then call 911 and the gas company from outside.</div>
+ ${h.shut.map(s=>`<div class="card shut" style="margin-bottom:12px"><div class="photo">Photo of the ${esc(s.k.toLowerCase())} shutoff</div><div><h2>${esc(s.k)}</h2><p style="margin:6px 0 0">${s.where?esc(s.where):'<span class="cross">Not filled in yet</span>'}</p></div></div>`).join('')}`;
+},
+sharing(){const h=S.h;
+ return top('Sharing & access log','Every person who can see this home, and what they looked at.')+
+ `<div class="split"><div class="card"><h2>People with access</h2>${h.share.length?`<table class="stack"><thead><tr><th>Who</th><th>Access</th><th>Expires</th><th></th></tr></thead><tbody>${h.share.map((s,i)=>`<tr><td><b>${esc(s.who)}</b><br><span class="mute">${esc(s.role)}</span></td><td>${esc(s.r)}</td><td>${esc(s.x)}</td><td><button class="btn ghost" data-rm="${i}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Only you.</p>'}
+ <button class="btn" style="margin-top:12px" id="inv">Invite someone</button><p class="mute" style="font-size:14px" id="invm" hidden>Invites are read-only and expire by default. (Not wired up in this prototype.)</p></div>
+ <div class="card"><h2>Access log</h2><table class="stack"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody>${h.log.map(l=>`<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td>${esc(l[2])}</td></tr>`).join('')}</tbody></table></div></div>`;
+},
+transfer(){const h=S.h;
+ const goes=[['Electrical panel and breaker map',`${h.breakers.length} breakers`],['Paint colors',`${h.paint.length} colors`],['Repairs & renovations with company names',`${h.work.length} jobs`],['Quirks & open issues',`${h.quirks.length} notes`],['Emergency shutoff locations','3 shutoffs']];
+ const stays=['Your name, email and phone','Receipts and what you paid','Photos of the inside of the house (you choose)','Access log and sharing list'];
+ return top('Transfer at sale','Hand the house\'s memory to the next owner. Your personal details stay with you.')+
+ `<div class="split"><div class="card"><h2>Goes to the buyer</h2>${goes.map((g,i)=>`<label class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><input type="checkbox" checked id="tg${i}" style="width:22px;height:22px"><span><b>${g[0]}</b><br><span class="mute">${g[1]}</span></span></label>`).join('')}</div>
+ <div class="card"><h2>Stays with you</h2>${stays.map(s=>`<p class="row"><span class="cross">✕</span> ${s}</p>`).join('')}<p class="mute">You keep a full export. Your access ends the moment the buyer verifies ownership.</p></div></div>
+ <ol class="card" style="margin-top:18px;padding-left:38px"><li>You start the transfer and pick what goes.</li><li>The buyer creates an account and verifies ownership (mailed code + deed).</li><li>The record moves to the buyer; your access ends and you get your export.</li></ol>
+ <p class="mute">Prototype only: no real verification happens.</p>`;
+},
+export(){const h=S.h;
+ return top('Export & delete','Your data is yours. Take it anywhere or remove it.')+
+ `<div class="grid"><div class="card"><h2>Export</h2><p>Everything for ${esc(h.name)} as JSON plus CSV sheets, with photos in a folder.</p><button class="btn" id="exp">Copy JSON</button> <span id="expm" class="mute"></span></div>
+ <div class="card"><h2>Delete this home</h2><p>Removes the whole record and its photos. This cannot be undone.</p><button class="btn ghost" style="color:var(--bad);border-color:var(--bad)" id="del">Delete…</button><p class="mute" id="delm" hidden>In the real app this asks you to type the home's name. Disabled in the prototype.</p></div></div>`;
+}};
+function render(){
+ let v=location.hash.slice(1);if(!R[v])v='overview';
+ nav(v);$('#main').innerHTML=R[v]();
+}
+document.addEventListener('change',e=>{if(e.target.id==='home'){S.h=homes.find(x=>x.id===e.target.value);S.brk=null;render()}});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.b){S.brk=+t.dataset.b===S.brk?null:+t.dataset.b;render();}
+ else if(t.id==='clr'){S.brk=null;render()}
+ else if(t.dataset.qf){S.qf=t.dataset.qf;render()}
+ else if(t.dataset.rm){S.h.share.splice(+t.dataset.rm,1);render()}
+ else if(t.id==='inv'){$('#invm').hidden=false}
+ else if(t.id==='del'){$('#delm').hidden=false}
+ else if(t.id==='exp'){const d=JSON.stringify({...S.h,share:undefined,log:undefined},null,2);navigator.clipboard?.writeText(d).then(()=>$('#expm').textContent='Copied.',()=>$('#expm').textContent='Copy was blocked here.')}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const h=S.h;
+ if(e.target.id==='qform'){const t=$('#qt').value.trim();
+  if(tier1.test(t)){const er=$('#qerr');er.hidden=false;er.textContent='This looks like it contains a code, password or card number. Please remove it before saving.';return}
+  const n=new Date();h.quirks.unshift({area:$('#qarea').value,t,s:$('#qs').value,d:`${n.getFullYear()}-${n.getMonth()+1}`});render()}
+ if(e.target.id==='wform'){h.work.unshift({d:$('#wd').value,k:$('#wk').value,area:$('#wa').value,co:$('#wc').value.trim(),w:$('#ww').value.trim(),cost:+$('#wm').value||0});h.work.sort((a,b)=>b.d.localeCompare(a.d));render()}
+});
+addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>

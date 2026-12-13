@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Home Memory
 
-## Getting Started
+A private website where a homeowner records how their house works, so the knowledge stays with the house:
+electrical panel and breaker map, quirks and open issues, repairs and renovations with the company that did them,
+paint colors by brand and code, and emergency shutoffs. Entry is designed for a computer first; a phone app for
+quick lookup can come later on the same back end.
 
-First, run the development server:
+**Status:** early prototype on sample data only. Not secure and not ready for real homes.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack
+
+- Next.js (App Router, TypeScript, Tailwind)
+- PostgreSQL on Supabase (schema in `supabase/migrations/`)
+- Vitest for tests
+
+## Data tiers (the most important rule)
+
+| Tier | What | Rule |
+|---|---|---|
+| 1 | Alarm codes, Wi-Fi passwords, lock codes, camera or sensor placement, safe locations | Never collected. No fields exist; free text is scanned before saving. Only a yes/no "monitored system exists". |
+| 2 | Owner contact, address, interior photos, breaker-to-outlet map, receipts, costs | Stored and protected. Never transfers at sale (the breaker map only if the seller opts in). |
+| 3 | Paint, flooring, appliances, shutoff locations, contractor names, job dates, quirks | Transfers to the next owner by default. |
+
+Rules live in `src/lib/tiers.ts` and `src/lib/home.ts`, with tests in `src/lib/tiers.test.ts`.
+
+## Run
+
+```
+npm install
+npm test        # tier rules
+npm run dev     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`docs/prototype.html` is the clickable design prototype (open it in a browser).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Next steps
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Electrical panel screen backed by the database
+2. Paint and finishes
+3. Repairs, renovations and quirks
+4. Sharing and access log
+5. Transfer at sale
