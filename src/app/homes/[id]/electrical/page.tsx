@@ -33,7 +33,7 @@ async function Electrical({ params }: { params: Promise<{ id: string }> }) {
       <HomeNav id={home.id} current="electrical" />
       {ungrounded.length > 0 && (
         <p className="mt-4 rounded-xl bg-amber-100 px-4 py-3 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
-          {ungrounded.length} outlets are marked ungrounded. Use a surge strip for electronics there.
+          {ungrounded.length} outlets are ungrounded (marked with a warning sign). Use a surge protector for electronics there.
         </p>
       )}
       <div className="mt-6">

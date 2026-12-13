@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTransferRecord, itemsByRoom, paintsByRoom, roomsMissingPaint, swatchInk, ungroundedOutlets } from "./home";
+import { buildTransferRecord, itemsByRoom, paintsByRoom, roomsMissingPaint, ungroundedOutlets } from "./home";
 import { getHomeSection, DEMO_USER } from "./data";
 import { SAMPLE_HOMES } from "./sample";
 
@@ -31,11 +31,6 @@ describe("paint colors", () => {
   });
   it("lists rooms with no paint", () => {
     expect(roomsMissingPaint(h)).toEqual(["Basement", "Garage", "Exterior"]);
-  });
-  it("picks readable swatch text", () => {
-    expect(swatchInk("#434c56")).toBe("#fff");
-    expect(swatchInk("#f4f3ee")).toBe("#111");
-    expect(swatchInk("not a color")).toBe("#111");
   });
   it("paint transfers to the buyer (tier 3)", () => {
     const r = buildTransferRecord(h, { sections: ["paints"], includeBreakerMap: false }, "buyer");

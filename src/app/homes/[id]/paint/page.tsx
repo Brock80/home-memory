@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import HomeNav from "@/components/HomeNav";
 import { DEMO_USER, getHomeSection } from "@/lib/data";
-import { paintsByRoom, roomsMissingPaint, swatchInk } from "@/lib/home";
+import { paintsByRoom, roomsMissingPaint } from "@/lib/home";
 
 export default function PaintPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -34,50 +34,60 @@ async function Paint({ params }: { params: Promise<{ id: string }> }) {
     <>
       <h1 className="text-3xl font-bold sm:text-4xl">Paint colors</h1>
       <p className="mt-1 opacity-70">
-        {home.nickname} · {home.paints.length} colors in {rooms.length} rooms
+        {home.paints.length} colors in {rooms.length} rooms · tap a color for where it was bought and where the leftover is
       </p>
       <HomeNav id={home.id} current="paint" />
 
-      {rooms.map((r) => (
-        <section key={r.room} className="mt-8">
-          <h2 className="text-xl font-bold">{r.room}</h2>
-          <div className="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))]">
-            {r.paints.map((p, i) => (
-              <article key={i} className="overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
-                <div className="flex h-28 items-end p-3 text-sm font-semibold" style={{ background: p.hex ?? "#ccc", color: swatchInk(p.hex ?? "#ccc") }}>
-                  {p.surface}
-                </div>
-                <div className="p-4 text-sm">
-                  <p className="text-base font-bold">{p.colorName}</p>
-                  <p>
-                    {p.brand}
-                    {p.colorCode && ` · ${p.colorCode}`}
-                  </p>
-                  {p.sheen && <p>{p.sheen}</p>}
-                  <dl className="mt-2 opacity-75">
-                    {(p.purchasedWhere || p.purchasedOn) && (
+      <div className="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]">
+        {rooms.map((r) => (
+          <section key={r.room} className="overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
+            {/* The room's colors side by side, like a paint chip. */}
+            <div className="flex h-16">
+              {r.paints.map((p, i) => (
+                <span key={i} className="flex-1" style={{ background: p.hex ?? "#ccc" }} />
+              ))}
+            </div>
+            <h2 className="px-4 pt-3 text-lg font-bold">{r.room}</h2>
+            <ul className="px-4 pb-2">
+              {r.paints.map((p, i) => (
+                <li key={i} className="border-b border-slate-200 py-2 last:border-0 dark:border-slate-700">
+                  <details className="group">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3">
+                      <span className="h-8 w-8 flex-none rounded-full border border-black/10" style={{ background: p.hex ?? "#ccc" }} />
+                      <span className="flex-1">
+                        <span className="text-sm opacity-60">{p.surface}</span>
+                        <span className="block font-semibold">{p.colorName}</span>
+                        <span className="block text-sm">
+                          {p.brand}
+                          {p.colorCode && ` · ${p.colorCode}`}
+                          {p.sheen && ` · ${p.sheen}`}
+                        </span>
+                      </span>
+                      <span aria-hidden="true" className="text-xl opacity-50 transition-transform group-open:rotate-90">
+                        ›
+                      </span>
+                      <span className="sr-only">More details</span>
+                    </summary>
+                    <dl className="mb-1 ml-11 mt-1 text-sm opacity-80">
                       <div>
                         <dt className="inline">Bought: </dt>
-                        <dd className="inline">{[p.purchasedWhere, month(p.purchasedOn)].filter(Boolean).join(", ")}</dd>
+                        <dd className="inline">{[p.purchasedWhere, month(p.purchasedOn)].filter(Boolean).join(", ") || "Not recorded"}</dd>
                       </div>
-                    )}
-                    <div>
-                      <dt className="inline">Leftover: </dt>
-                      <dd className="inline">{p.leftoverLocation ?? "None kept"}</dd>
-                    </div>
-                  </dl>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
+                      <div>
+                        <dt className="inline">Leftover paint: </dt>
+                        <dd className="inline">{p.leftoverLocation ?? "None kept"}</dd>
+                      </div>
+                    </dl>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
 
       {missing.length > 0 && (
-        <section className="mt-10 rounded-2xl border border-dashed border-slate-300 p-5 dark:border-slate-600">
-          <h2 className="font-bold">No paint recorded yet</h2>
-          <p className="mt-1 opacity-75">{missing.join(", ")}</p>
-        </section>
+        <p className="mt-6 text-sm opacity-70">No paint recorded yet for {missing.join(", ")}.</p>
       )}
     </>
   );

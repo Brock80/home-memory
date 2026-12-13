@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import EmergencyButtons from "@/components/EmergencyButtons";
 import HomeNav from "@/components/HomeNav";
 import SearchBox from "@/components/SearchBox";
 import { DEMO_USER, getHomeSection } from "@/lib/data";
@@ -17,8 +18,6 @@ export default function HomeOverview({ params }: { params: Promise<{ id: string 
     </main>
   );
 }
-
-const SHUTOFF_NAME = { water: "Water", gas: "Gas", power: "Power", other: "Other" } as const;
 
 // Private data: fetched fresh on every request and every view is logged.
 async function Overview({ params }: { params: Promise<{ id: string }> }) {
@@ -37,22 +36,14 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
       <h1 className="text-3xl font-bold sm:text-4xl">{home.nickname}</h1>
       <HomeNav id={home.id} current="" />
 
-      <div className="mt-5">
+      {/* Pinned on phones so search is always one tap away. */}
+      <div className="sticky top-0 z-10 -mx-4 mt-3 bg-white/95 px-4 py-2 backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:bg-transparent sm:p-0 dark:bg-slate-950/95 sm:dark:bg-transparent">
         <SearchBox index={index} />
       </div>
 
-      <section className="mt-8 rounded-2xl bg-red-50 p-5 dark:bg-red-950/40">
-        <h2 className="text-xl font-bold text-red-800 dark:text-red-300">In an emergency</h2>
-        <p className="mt-1 text-sm text-red-900 dark:text-red-200">Smell gas? Get everyone outside first, then call 911 and the gas company.</p>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-3">
-          {home.shutoffs.map((s) => (
-            <li key={s.kind} className="rounded-xl bg-white p-4 dark:bg-slate-900">
-              <b className="text-lg">{SHUTOFF_NAME[s.kind]}</b>
-              <p className="mt-1 text-sm">{s.location ?? "Not filled in yet"}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="mt-6">
+        <EmergencyButtons shutoffs={home.shutoffs} />
+      </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <Link href={`/homes/${home.id}/electrical`} className="rounded-2xl bg-slate-100 p-5 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">

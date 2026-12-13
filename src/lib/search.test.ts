@@ -9,7 +9,7 @@ describe("search", () => {
   it("finds an appliance and its breaker", () => {
     const r = search(idx, "dishwasher");
     expect(r[0].title).toBe("Dishwasher");
-    expect(r[0].detail).toContain("breaker 4");
+    expect(r[0].detail).toContain("Breaker 4");
   });
   it("finds paint by room", () => {
     expect(titles("bedroom paint")).toContain("Primary bedroom walls: Hale Navy");

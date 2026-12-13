@@ -41,10 +41,10 @@ export default function SearchBox({ index }: { index: SearchEntry[] }) {
       </div>
 
       {!q.trim() && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <span className="self-center text-sm opacity-60">Try</span>
+        <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1">
+          <span className="flex-none self-center text-sm opacity-60">Try</span>
           {EXAMPLES.map((x) => (
-            <button key={x} onClick={() => setQ(x)} className="min-h-11 rounded-full bg-slate-100 px-4 text-sm dark:bg-slate-800">
+            <button key={x} onClick={() => setQ(x)} className="min-h-11 flex-none rounded-full bg-slate-100 px-4 text-sm dark:bg-slate-800">
               {x}
             </button>
           ))}
@@ -52,7 +52,7 @@ export default function SearchBox({ index }: { index: SearchEntry[] }) {
       )}
 
       {q.trim() && (
-        <ul className="mt-3 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 dark:divide-slate-700 dark:border-slate-700" aria-live="polite">
+        <ul className="mt-3 max-h-[60vh] overflow-y-auto divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 dark:divide-slate-700 dark:border-slate-700" aria-live="polite">
           {results.length === 0 && <li className="p-4 opacity-70">Nothing found for “{q}”. Try a room, an appliance or a company name.</li>}
           {results.map((r, i) => (
             <li key={i}>

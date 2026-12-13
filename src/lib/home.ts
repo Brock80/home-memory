@@ -133,11 +133,3 @@ export function roomsMissingPaint(h: Home): string[] {
   return h.rooms.filter((r) => !h.paints.some((p) => p.room === r));
 }
 
-/** Text color that stays readable on a swatch. */
-export function swatchInk(hex: string): "#111" | "#fff" {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
-  if (!m) return "#111";
-  const n = parseInt(m[1], 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? "#111" : "#fff";
-}
