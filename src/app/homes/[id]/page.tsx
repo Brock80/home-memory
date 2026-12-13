@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import CompletionCard from "@/components/CompletionCard";
 import EmergencyButtons from "@/components/EmergencyButtons";
 import HomeNav from "@/components/HomeNav";
 import SearchBox from "@/components/SearchBox";
 import { DEMO_USER, getHomeSection } from "@/lib/data";
-import { canView } from "@/lib/home";
+import { canView, completion } from "@/lib/home";
 import { buildIndex } from "@/lib/search";
 
 export default function HomeOverview({ params }: { params: Promise<{ id: string }> }) {
@@ -35,6 +36,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
     <>
       <h1 className="text-3xl font-bold sm:text-4xl">{home.nickname}</h1>
       <HomeNav id={home.id} current="" />
+      <CompletionCard {...completion(home)} />
 
       {/* Pinned on phones so search is always one tap away. */}
       <div className="sticky top-0 z-10 -mx-4 mt-3 bg-white/95 px-4 py-2 backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:bg-transparent sm:p-0 dark:bg-slate-950/95 sm:dark:bg-transparent">
@@ -42,7 +44,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       <div className="mt-6">
-        <EmergencyButtons shutoffs={home.shutoffs} />
+        <EmergencyButtons shutoffs={home.shutoffs.map((s) => ({ ...s, photo: home.photos?.find((p) => p.id === s.photoId)?.src }))} />
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -59,7 +61,9 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
               <span key={i} title={p.colorName} className="h-6 w-6 rounded-full border border-black/10" style={{ background: p.hex ?? "#ccc" }} />
             ))}
           </div>
-          <p className="mt-1 opacity-75">{home.paints.length} colors</p>
+          <p className="mt-1 opacity-75">
+            {home.paints.length} color{home.paints.length === 1 ? "" : "s"}
+          </p>
         </Link>
       </div>
 

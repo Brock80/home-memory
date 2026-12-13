@@ -40,7 +40,7 @@ export function buildIndex(h: Home): SearchEntry[] {
   return [
     ...h.shutoffs.map((s) => e("shutoffs", `${s.kind[0].toUpperCase()}${s.kind.slice(1)} shutoff`, s.location ?? "Not filled in yet", "emergency shut off valve main")),
     ...h.breakers.flatMap((b) => [
-      e("electrical", `Breaker ${b.position}: ${b.label ?? ""}`, `${b.amps ?? "?"} amps · ${b.items.map((i) => i.description).join(", ") || "no items listed"}`, "breaker circuit panel"),
+      e("electrical", `Breaker ${b.position}: ${b.label ?? ""}`, `${b.amps ? `${b.amps} amps · ` : ""}${b.items.map((i) => i.description).join(", ") || "no items listed"}`, "breaker circuit panel"),
       ...b.items.map((i) =>
         e(
           "electrical",

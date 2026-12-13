@@ -1,0 +1,85 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { DEMO_USER, getHomeForEdit, saveNewHome } from "@/lib/data";
+import type { CircuitItem, Job, PhotoKind, Quirk, Shutoff } from "@/lib/home";
+import { addCircuitItem, addJob, addPaint, addPhoto, addQuirk, createHome, NotAllowedError, type NewHome } from "@/lib/mutations";
+import { Tier1Error } from "@/lib/tiers";
+
+export type Result = { ok: true; id?: string } | { ok: false; error: string };
+
+const str = (f: FormData, k: string) => {
+  const v = f.get(k);
+  return typeof v === "string" && v.trim() ? v.trim() : undefined;
+};
+
+function fail(e: unknown): Result {
+  if (e instanceof Tier1Error || e instanceof NotAllowedError) return { ok: false, error: e.message };
+  if (e instanceof Error) return { ok: false, error: e.message };
+  return { ok: false, error: "Something went wrong. Please try again." };
+}
+
+/** One entry point for the + button's forms. */
+export async function quickAdd(homeId: string, kind: string, f: FormData): Promise<Result> {
+  // TODO: replace DEMO_USER with the signed-in user once Supabase auth is added.
+  const user = DEMO_USER;
+  try {
+    const h = await getHomeForEdit(homeId);
+    if (!h) return { ok: false, error: "Home not found." };
+    if (kind === "paint")
+      addPaint(h, user, {
+        room: str(f, "room") ?? "",
+        surface: str(f, "surface"),
+        brand: str(f, "brand") ?? "",
+        colorName: str(f, "colorName"),
+        colorCode: str(f, "colorCode"),
+        sheen: str(f, "sheen"),
+        hex: str(f, "hex"),
+        leftoverLocation: str(f, "leftover"),
+      });
+    else if (kind === "job") {
+      const cost = str(f, "cost");
+      addJob(h, user, {
+        kind: (str(f, "kind") ?? "repair") as Job["kind"],
+        doneOn: str(f, "doneOn"),
+        area: str(f, "area"),
+        description: str(f, "description") ?? "",
+        company: str(f, "company"),
+        costCents: cost ? Math.round(Number(cost) * 100) : undefined,
+      });
+    } else if (kind === "quirk")
+      addQuirk(h, user, {
+        area: str(f, "area") ?? "",
+        description: str(f, "description") ?? "",
+        status: (str(f, "status") ?? "open") as Quirk["status"],
+        notedOn: new Date().toISOString().slice(0, 10),
+      });
+    else if (kind === "outlet") {
+      const g = str(f, "grounded");
+      addCircuitItem(h, user, Number(str(f, "breaker")), {
+        room: str(f, "room") ?? "",
+        kind: (str(f, "kind") ?? "outlet") as CircuitItem["kind"],
+        description: str(f, "description") ?? "",
+        grounded: g === "yes" ? true : g === "no" ? false : undefined,
+      });
+    } else if (kind === "photo") {
+      const what = str(f, "what") ?? "other";
+      const [pk, shutoff] = what.split(":") as [PhotoKind, Shutoff["kind"] | undefined];
+      addPhoto(h, user, { kind: pk, shutoff, room: str(f, "room"), note: str(f, "note"), src: str(f, "src") ?? "" });
+    } else return { ok: false, error: "Unknown item." };
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function createHomeAction(input: NewHome): Promise<Result> {
+  try {
+    const h = createHome(DEMO_USER, input);
+    await saveNewHome(h);
+    return { ok: true, id: h.id };
+  } catch (e) {
+    return fail(e);
+  }
+}

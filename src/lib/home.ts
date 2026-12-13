@@ -21,6 +21,9 @@ export interface Job { kind: "repair" | "renovation" | "maintenance"; doneOn?: s
 export interface Paint { room: string; surface?: string; brand: string; colorName?: string; colorCode?: string; sheen?: string; hex?: string; purchasedWhere?: string; purchasedOn?: string; leftoverLocation?: string }
 export interface Shutoff { kind: "water" | "gas" | "power" | "other"; location?: string; photoId?: string }
 
+export type PhotoKind = "shutoff" | "panel" | "paint" | "appliance" | "receipt" | "other";
+export interface Photo { id: string; kind: PhotoKind; room?: string; note?: string; src: string }
+
 export interface Home {
   id: string;
   nickname: string;
@@ -29,13 +32,14 @@ export interface Home {
   address?: { line1: string; city: string; region?: string; postalCode?: string }; // tier 2
   owner?: { name: string; email?: string; phone?: string }; // tier 2
   rooms: string[];
-  panel?: { brand?: string; mainAmps?: number; location?: string };
+  panel?: { brand?: string; mainAmps?: number; location?: string; photoId?: string };
   breakers: Breaker[]; // tier 2, owner chooses whether it transfers
   quirks: Quirk[];
   jobs: Job[];
   paints: Paint[];
   shutoffs: Shutoff[];
   interiorPhotoIds: string[]; // tier 2
+  photos?: Photo[]; // tier 2: stripped of location and camera data on upload, never transferred
   members: Membership[];
   accessLog: { userId: string; action: string; at: Date }[];
 }
@@ -85,13 +89,14 @@ export function buildTransferRecord(h: Home, choice: TransferChoice, buyerId: st
     yearBuilt: h.yearBuilt,
     hasMonitoredSystem: undefined, // the buyer sets this themselves
     rooms: [...h.rooms],
-    panel: has("electrical") ? { ...h.panel } : undefined,
+    panel: has("electrical") && h.panel ? { brand: h.panel.brand, mainAmps: h.panel.mainAmps, location: h.panel.location } : undefined,
     breakers: has("electrical") && choice.includeBreakerMap ? structuredClone(h.breakers) : [],
     quirks: has("quirks") ? structuredClone(h.quirks) : [],
     jobs: has("jobs") ? h.jobs.map(({ costCents: _c, receiptIds: _r, ...rest }) => ({ ...rest })) : [],
     paints: has("paints") ? structuredClone(h.paints) : [],
     shutoffs: has("shutoffs") ? h.shutoffs.map(({ photoId: _p, ...rest }) => ({ ...rest })) : [],
     interiorPhotoIds: [],
+    photos: [],
     members: [{ userId: buyerId, role: "owner", sections: [], canEdit: true }],
     accessLog: [],
   };
@@ -133,3 +138,19 @@ export function roomsMissingPaint(h: Home): string[] {
   return h.rooms.filter((r) => !h.paints.some((p) => p.room === r));
 }
 
+
+export interface CompletionItem { key: "rooms" | "water" | "shutoffPhoto" | "panel" | "outlets" | "paint" | "job"; label: string; done: boolean }
+
+/** What is filled in, for the "your home record is X% done" card. */
+export function completion(h: Home): { items: CompletionItem[]; percent: number } {
+  const items: CompletionItem[] = [
+    { key: "rooms", label: "Rooms", done: h.rooms.length > 0 },
+    { key: "water", label: "Water shutoff", done: !!h.shutoffs.find((s) => s.kind === "water")?.location },
+    { key: "shutoffPhoto", label: "Shutoff photos", done: h.shutoffs.some((s) => s.photoId) },
+    { key: "panel", label: "Electrical panel", done: h.breakers.length > 0 },
+    { key: "outlets", label: "Outlets mapped to breakers", done: h.breakers.some((b) => b.items.length > 0) },
+    { key: "paint", label: "A paint color", done: h.paints.length > 0 },
+    { key: "job", label: "A past repair", done: h.jobs.length > 0 },
+  ];
+  return { items, percent: Math.round((items.filter((i) => i.done).length / items.length) * 100) };
+}

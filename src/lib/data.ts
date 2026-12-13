@@ -15,3 +15,12 @@ export async function getHomeSection(id: string, userId: string, section: Sectio
   h.accessLog.push({ userId, action: `viewed ${section}`, at: new Date() });
   return h;
 }
+
+/** Returns the home for a write; the mutation itself checks edit rights. */
+export async function getHomeForEdit(id: string): Promise<Home | null> {
+  return SAMPLE_HOMES.find((x) => x.id === id) ?? null;
+}
+
+export async function saveNewHome(h: Home): Promise<void> {
+  SAMPLE_HOMES.push(h);
+}

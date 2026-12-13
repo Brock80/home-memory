@@ -13,6 +13,9 @@ export default function Home() {
       <Suspense fallback={<p className="mt-3 opacity-60">Loading…</p>}>
         <HomeList />
       </Suspense>
+      <Link href="/setup" className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-orange-500 px-5 font-semibold text-white">
+        Set up a home
+      </Link>
       <p className="mt-10 text-sm opacity-70">Early prototype on sample data. Not secure and not ready for real homes.</p>
     </main>
   );

@@ -12,7 +12,7 @@ const ICON: Record<Shutoff["kind"], string> = {
 };
 
 /** Three big buttons; tap one to see where that shutoff is. */
-export default function EmergencyButtons({ shutoffs }: { shutoffs: Shutoff[] }) {
+export default function EmergencyButtons({ shutoffs }: { shutoffs: (Shutoff & { photo?: string })[] }) {
   const [open, setOpen] = useState<Shutoff["kind"] | null>(null);
   const current = shutoffs.find((s) => s.kind === open);
 
@@ -42,6 +42,10 @@ export default function EmergencyButtons({ shutoffs }: { shutoffs: Shutoff[] }) 
       </div>
       {current && (
         <div id="emg-detail" className="mt-3 rounded-xl bg-white p-4 dark:bg-slate-900">
+          {current.photo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={current.photo} alt={`Photo of the ${NAME[current.kind].toLowerCase()} shutoff`} className="mb-3 max-h-64 w-full rounded-lg object-cover" />
+          )}
           <p className="text-lg">{current.location ?? "Not filled in yet."}</p>
           {current.kind === "gas" && <p className="mt-2 text-sm font-semibold text-red-800 dark:text-red-300">Smell gas? Get everyone outside first, then call 911 and the gas company.</p>}
         </div>
