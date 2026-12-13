@@ -107,3 +107,18 @@ export function completeTransfer(h: Home, choice: TransferChoice, buyerId: strin
   for (const m of h.members) if (!m.revokedAt) m.revokedAt = now;
   return { buyerHome, sellerExport };
 }
+
+/** Every circuit item in a room, with the breaker it is on. */
+export function itemsByRoom(h: Home): { room: string; items: (CircuitItem & { breaker: number })[] }[] {
+  return h.rooms
+    .map((room) => ({
+      room,
+      items: h.breakers.flatMap((b) => b.items.filter((i) => i.room === room).map((i) => ({ ...i, breaker: b.position }))),
+    }))
+    .filter((r) => r.items.length > 0);
+}
+
+/** Outlets known to be ungrounded, so the owner can see them at a glance. */
+export function ungroundedOutlets(h: Home): (CircuitItem & { breaker: number })[] {
+  return h.breakers.flatMap((b) => b.items.filter((i) => i.kind === "outlet" && i.grounded === false).map((i) => ({ ...i, breaker: b.position })));
+}
