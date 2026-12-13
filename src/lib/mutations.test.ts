@@ -65,7 +65,7 @@ describe("quick add", () => {
 
 describe("completion card", () => {
   it("counts what is filled in", () => {
-    expect(completion(h).percent).toBe(43); // rooms, water, panel
+    expect(completion(h).percent).toBe(38); // rooms, water, panel: 3 of 8
     addCircuitItem(h, "owner", 1, { room: "Kitchen", kind: "light", description: "Ceiling" });
     expect(completion(h).items.find((i) => i.key === "outlets")?.done).toBe(true);
   });

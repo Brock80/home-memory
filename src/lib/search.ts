@@ -9,11 +9,13 @@ export interface SearchEntry {
   text: string; // lowercased text to match against
 }
 
-const SECTION_PATH: Record<Section, string> = { electrical: "electrical", paints: "paint", quirks: "", jobs: "", shutoffs: "" };
+const SECTION_PATH: Record<Section, string> = { electrical: "electrical", paints: "paint", quirks: "", jobs: "", shutoffs: "", appliances: "appliances" };
 
 /** Common words people type that differ from how things are recorded. */
 const ALIASES: Record<string, string[]> = {
   fridge: ["refrigerator", "freezer"],
+  ac: ["air conditioner"],
+  hvac: ["furnace", "air conditioner"],
   stove: ["range", "oven"],
   oven: ["range", "stove"],
   plug: ["outlet"],
@@ -54,6 +56,9 @@ export function buildIndex(h: Home): SearchEntry[] {
       e("paints", `${p.room} ${p.surface?.toLowerCase() ?? "paint"}: ${p.colorName ?? ""}`, [p.brand, p.colorCode, p.sheen].filter(Boolean).join(" · "), `paint color ${p.leftoverLocation ?? ""}`),
     ),
     ...h.quirks.map((q) => e("quirks", `${q.area}: ${q.status === "fixed" ? "fixed" : q.status === "watching" ? "watching" : "open issue"}`, q.description, "quirk issue problem")),
+    ...(h.appliances ?? []).map((a) =>
+      e("appliances", a.name, [a.brand, a.model, a.room].filter(Boolean).join(" · "), `appliance warranty ${a.installer ?? ""}`),
+    ),
     ...h.jobs.map((j) => e("jobs", `${j.area ?? ""} ${j.kind}${j.doneOn ? `, ${j.doneOn.slice(0, 4)}` : ""}`, `${j.description}${j.company ? ` · ${j.company}` : ""}`, "repair renovation work contractor company")),
   ];
 }

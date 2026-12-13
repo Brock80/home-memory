@@ -2,8 +2,8 @@
 import { assertCleanNote, assertNoTier1Fields } from "./tiers";
 
 export type Role = "owner" | "co_owner" | "guest" | "contractor";
-export type Section = "electrical" | "quirks" | "jobs" | "paints" | "shutoffs";
-export const ALL_SECTIONS: Section[] = ["electrical", "quirks", "jobs", "paints", "shutoffs"];
+export type Section = "electrical" | "quirks" | "jobs" | "paints" | "shutoffs" | "appliances";
+export const ALL_SECTIONS: Section[] = ["electrical", "quirks", "jobs", "paints", "shutoffs", "appliances"];
 
 export interface Membership {
   userId: string;
@@ -20,6 +20,21 @@ export interface Quirk { area: string; description: string; status: "open" | "wa
 export interface Job { kind: "repair" | "renovation" | "maintenance"; doneOn?: string; area?: string; description: string; company?: string; costCents?: number; receiptIds?: string[] }
 export interface Paint { room: string; surface?: string; brand: string; colorName?: string; colorCode?: string; sheen?: string; hex?: string; purchasedWhere?: string; purchasedOn?: string; leftoverLocation?: string }
 export interface Shutoff { kind: "water" | "gas" | "power" | "other"; location?: string; photoId?: string }
+
+export interface Appliance {
+  name: string;
+  brand?: string;
+  model?: string;
+  room?: string;
+  installedOn?: string; // YYYY-MM
+  warrantyEnds?: string; // YYYY-MM
+  installer?: string;
+  installerPhone?: string;
+  serviceEveryMonths?: number;
+  lastServiced?: string; // YYYY-MM
+  receiptPhotoId?: string; // tier 2
+}
+export interface UpkeepTask { title: string; everyMonths: number; lastDone?: string }
 
 export type PhotoKind = "shutoff" | "panel" | "paint" | "appliance" | "receipt" | "other";
 export interface Photo { id: string; kind: PhotoKind; room?: string; note?: string; src: string }
@@ -39,6 +54,8 @@ export interface Home {
   paints: Paint[];
   shutoffs: Shutoff[];
   interiorPhotoIds: string[]; // tier 2
+  appliances?: Appliance[]; // tier 3 (receipt photos are tier 2)
+  tasks?: UpkeepTask[];
   photos?: Photo[]; // tier 2: stripped of location and camera data on upload, never transferred
   members: Membership[];
   accessLog: { userId: string; action: string; at: Date }[];
@@ -95,6 +112,8 @@ export function buildTransferRecord(h: Home, choice: TransferChoice, buyerId: st
     jobs: has("jobs") ? h.jobs.map(({ costCents: _c, receiptIds: _r, ...rest }) => ({ ...rest })) : [],
     paints: has("paints") ? structuredClone(h.paints) : [],
     shutoffs: has("shutoffs") ? h.shutoffs.map(({ photoId: _p, ...rest }) => ({ ...rest })) : [],
+    appliances: has("appliances") ? (h.appliances ?? []).map(({ receiptPhotoId: _r, ...rest }) => ({ ...rest })) : [],
+    tasks: structuredClone(h.tasks ?? []),
     interiorPhotoIds: [],
     photos: [],
     members: [{ userId: buyerId, role: "owner", sections: [], canEdit: true }],
@@ -139,7 +158,7 @@ export function roomsMissingPaint(h: Home): string[] {
 }
 
 
-export interface CompletionItem { key: "rooms" | "water" | "shutoffPhoto" | "panel" | "outlets" | "paint" | "job"; label: string; done: boolean }
+export interface CompletionItem { key: "rooms" | "water" | "shutoffPhoto" | "panel" | "outlets" | "paint" | "job" | "appliance"; label: string; done: boolean }
 
 /** What is filled in, for the "your home record is X% done" card. */
 export function completion(h: Home): { items: CompletionItem[]; percent: number } {
@@ -151,6 +170,7 @@ export function completion(h: Home): { items: CompletionItem[]; percent: number 
     { key: "outlets", label: "Outlets mapped to breakers", done: h.breakers.some((b) => b.items.length > 0) },
     { key: "paint", label: "A paint color", done: h.paints.length > 0 },
     { key: "job", label: "A past repair", done: h.jobs.length > 0 },
+    { key: "appliance", label: "An appliance", done: (h.appliances ?? []).length > 0 },
   ];
   return { items, percent: Math.round((items.filter((i) => i.done).length / items.length) * 100) };
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { answer, isQuestion, type Askable } from "@/lib/ask";
 import { search, type SearchEntry } from "@/lib/search";
 
 const LABEL: Record<SearchEntry["section"], string> = {
@@ -10,13 +11,15 @@ const LABEL: Record<SearchEntry["section"], string> = {
   paints: "Paint",
   quirks: "Quirk",
   jobs: "Work done",
+  appliances: "Appliance",
 };
 
-const EXAMPLES = ["Water shutoff", "Dishwasher", "Bedroom paint", "Plumber"];
+const EXAMPLES = ["Water shutoff", "When was the water heater serviced?", "Dishwasher warranty?", "Bedroom paint"];
 
-export default function SearchBox({ index }: { index: SearchEntry[] }) {
+export default function SearchBox({ index, ask }: { index: SearchEntry[]; ask?: Askable }) {
   const [q, setQ] = useState("");
   const results = useMemo(() => search(index, q), [index, q]);
+  const reply = useMemo(() => (ask && isQuestion(q) ? answer(ask, q) : null), [ask, q]);
 
   return (
     <div>
@@ -51,7 +54,14 @@ export default function SearchBox({ index }: { index: SearchEntry[] }) {
         </div>
       )}
 
-      {q.trim() && (
+      {reply && (
+        <div aria-live="polite" className="mt-3 rounded-2xl bg-teal-50 p-4 dark:bg-teal-950/50">
+          <span className="block text-xs font-bold text-teal-800 dark:text-teal-300">Answer from your records</span>
+          {reply}
+        </div>
+      )}
+
+      {q.trim() && !(reply && results.length === 0) && (
         <ul className="mt-3 max-h-[60vh] overflow-y-auto divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 dark:divide-slate-700 dark:border-slate-700" aria-live="polite">
           {results.length === 0 && <li className="p-4 opacity-70">Nothing found for “{q}”. Try a room, an appliance or a company name.</li>}
           {results.map((r, i) => (

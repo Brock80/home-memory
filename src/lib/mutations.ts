@@ -1,6 +1,7 @@
 // Every change to a home goes through here: permission check, then tier 1 scan, then the write.
 import { assertCleanNote, assertNoTier1Fields, Tier1Error } from "./tiers";
-import type { CircuitItem, Home, Job, Paint, Photo, PhotoKind, Quirk, Shutoff } from "./home";
+import type { Appliance, CircuitItem, Home, Job, Paint, Photo, PhotoKind, Quirk, Shutoff } from "./home";
+import { DEFAULT_TASKS } from "./upkeep";
 
 export class NotAllowedError extends Error {}
 
@@ -78,6 +79,32 @@ export function addPhoto(h: Home, userId: string, p: { kind: PhotoKind; shutoff?
   return photo;
 }
 
+const YM = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export function addAppliance(h: Home, userId: string, a: Appliance) {
+  assertCanEdit(h, userId);
+  clean(a);
+  req(a.name, "What it is");
+  for (const k of ["installedOn", "warrantyEnds", "lastServiced"] as const) if (a[k] && !YM.test(a[k]!)) throw new Error("Dates must be a month, like 2024-05.");
+  if (a.serviceEveryMonths !== undefined && (!Number.isInteger(a.serviceEveryMonths) || a.serviceEveryMonths < 0 || a.serviceEveryMonths > 120)) throw new Error("Service interval must be 0 to 120 months.");
+  (h.appliances ??= []).push({ ...a });
+}
+
+/** Marks a maintenance task or an appliance service as done this month. */
+export function markDone(h: Home, userId: string, kind: "task" | "service", index: number, month: string) {
+  assertCanEdit(h, userId);
+  if (!YM.test(month)) throw new Error("Bad month.");
+  if (kind === "task") {
+    const t = h.tasks?.[index];
+    if (!t) throw new Error("Task not found.");
+    t.lastDone = month;
+  } else {
+    const a = h.appliances?.[index];
+    if (!a) throw new Error("Appliance not found.");
+    a.lastServiced = month;
+  }
+}
+
 export interface NewHome {
   nickname: string;
   rooms: string[];
@@ -107,6 +134,8 @@ export function createHome(userId: string, input: NewHome, newId: string = id())
     shutoffs: input.shutoffs.map((s) => ({ kind: s.kind, location: s.location?.trim() || undefined })),
     interiorPhotoIds: [],
     photos: [],
+    appliances: [],
+    tasks: DEFAULT_TASKS.map((t) => ({ ...t })),
     members: [{ userId, role: "owner", sections: [], canEdit: true }],
     accessLog: [{ userId, action: "created home", at: new Date() }],
   };

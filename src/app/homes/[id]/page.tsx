@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import CompletionCard from "@/components/CompletionCard";
 import EmergencyButtons from "@/components/EmergencyButtons";
 import HomeNav from "@/components/HomeNav";
+import { healthScore, reminders } from "@/lib/upkeep";
+import HealthCard from "@/components/HealthCard";
 import SearchBox from "@/components/SearchBox";
 import { DEMO_USER, getHomeSection } from "@/lib/data";
 import { canView, completion } from "@/lib/home";
@@ -35,12 +37,22 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <h1 className="text-3xl font-bold sm:text-4xl">{home.nickname}</h1>
-      <HomeNav id={home.id} current="" />
+      <HomeNav id={home.id} current="" due={reminders(home).length} />
+      <HealthCard {...healthScore(home)} due={reminders(home)} homeId={home.id} />
       <CompletionCard {...completion(home)} />
 
       {/* Pinned on phones so search is always one tap away. */}
       <div className="sticky top-0 z-10 -mx-4 mt-3 bg-white/95 px-4 py-2 backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:bg-transparent sm:p-0 dark:bg-slate-950/95 sm:dark:bg-transparent">
-        <SearchBox index={index} />
+        <SearchBox
+          index={index}
+          ask={{
+            appliances: may("appliances") ? home.appliances : [],
+            jobs: may("jobs") ? home.jobs : [],
+            breakers: may("electrical") ? home.breakers : [],
+            paints: may("paints") ? home.paints : [],
+            shutoffs: home.shutoffs,
+          }}
+        />
       </div>
 
       <div className="mt-6">

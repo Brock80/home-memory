@@ -1,7 +1,7 @@
 // Small shared form pieces, so every form looks and behaves the same.
 import type { ReactNode } from "react";
 
-export const inputCls = "min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-normal dark:border-slate-600 dark:bg-slate-900";
+export const inputCls = "min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-base font-normal dark:border-slate-600 dark:bg-slate-900";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

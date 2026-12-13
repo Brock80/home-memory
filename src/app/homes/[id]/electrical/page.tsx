@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import HomeNav from "@/components/HomeNav";
+import { reminders } from "@/lib/upkeep";
 import PanelMap from "@/components/PanelMap";
 import { DEMO_USER, getHomeSection } from "@/lib/data";
 import { itemsByRoom, ungroundedOutlets } from "@/lib/home";
@@ -30,7 +31,7 @@ async function Electrical({ params }: { params: Promise<{ id: string }> }) {
       <p className="mt-1 opacity-70">
         {home.nickname} · {home.panel?.brand}, {home.panel?.mainAmps}A main · {home.panel?.location}
       </p>
-      <HomeNav id={home.id} current="electrical" />
+      <HomeNav id={home.id} current="electrical" due={reminders(home).length} />
       {ungrounded.length > 0 && (
         <p className="mt-4 rounded-xl bg-amber-100 px-4 py-3 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
           {ungrounded.length} outlets are ungrounded (marked with a warning sign). Use a surge protector for electronics there.

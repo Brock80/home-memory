@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import HomeNav from "@/components/HomeNav";
+import { reminders } from "@/lib/upkeep";
 import { DEMO_USER, getHomeSection } from "@/lib/data";
 import { paintsByRoom, roomsMissingPaint } from "@/lib/home";
 
@@ -36,7 +37,7 @@ async function Paint({ params }: { params: Promise<{ id: string }> }) {
       <p className="mt-1 opacity-70">
         {home.paints.length} colors in {rooms.length} rooms · tap a color for where it was bought and where the leftover is
       </p>
-      <HomeNav id={home.id} current="paint" />
+      <HomeNav id={home.id} current="paint" due={reminders(home).length} />
 
       <div className="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]">
         {rooms.map((r) => (

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { CompletionItem } from "@/lib/home";
 import { openQuickAdd, type AddKind } from "./QuickAdd";
 
-const ACTION: Record<CompletionItem["key"], AddKind | null> = { rooms: null, water: null, panel: null, shutoffPhoto: "photo", outlets: "outlet", paint: "paint", job: "job" };
+const ACTION: Record<CompletionItem["key"], AddKind | null> = { rooms: null, water: null, panel: null, shutoffPhoto: "photo", outlets: "outlet", paint: "paint", job: "job", appliance: "appliance" };
 
 export default function CompletionCard({ items, percent }: { items: CompletionItem[]; percent: number }) {
   const missing = items.filter((i) => !i.done);

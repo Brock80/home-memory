@@ -5,9 +5,11 @@ import { quickAdd } from "@/app/actions";
 import { cleanPhoto } from "@/lib/photo";
 import { Field, inputCls, PAINT_BRANDS, PhotoButton, SHEENS, SURFACES, TIER1_WARNING, Two } from "./ui";
 
-export type AddKind = "photo" | "paint" | "job" | "quirk" | "outlet";
+export type AddKind = "receipt" | "appliance" | "photo" | "paint" | "job" | "quirk" | "outlet";
 const OPTIONS: [AddKind, string, string][] = [
-  ["photo", "Photo", "Shutoff, panel, paint can, receipt"],
+  ["receipt", "Scan a receipt", "Snap it, then confirm the item"],
+  ["appliance", "Appliance", "Model, warranty, installer"],
+  ["photo", "Photo", "Shutoff, panel, paint can"],
   ["paint", "Paint color", "Brand, name, code"],
   ["job", "Repair or renovation", "What, when, which company"],
   ["quirk", "Quirk or issue", "Something odd about the house"],
@@ -55,8 +57,8 @@ export default function QuickAdd({ homeId, rooms, breakers, companies }: { homeI
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     if (!kind) return;
-    if (kind === "photo") {
-      if (!photo) return setError("Add a photo first.");
+    if (kind === "photo" || kind === "receipt") {
+      if (!photo) return setError(kind === "receipt" ? "Snap the receipt first." : "Add a photo first.");
       f.set("src", photo);
     }
     start(async () => {
@@ -140,6 +142,58 @@ export default function QuickAdd({ homeId, rooms, breakers, companies }: { homeI
                       <input name="note" className={inputCls} placeholder="Optional" />
                     </Field>
                     <p className="text-sm opacity-70">Location and camera details are removed from the photo before it&apos;s saved.</p>
+                  </>
+                )}
+                {kind === "receipt" && (
+                  <>
+                    <PhotoButton label="Snap the receipt" src={photo} onPick={(f) => cleanPhoto(f).then(setPhoto).catch(() => setError("That photo couldn't be read."))} />
+                    <p className="text-sm opacity-70">Automatic reading of receipts comes once an AI reading service is connected. For now, check the photo and fill in the item.</p>
+                  </>
+                )}
+                {(kind === "appliance" || kind === "receipt") && (
+                  <>
+                    <Field label="What is it?">
+                      <input name="name" required className={inputCls} placeholder="Dishwasher, water heater…" />
+                    </Field>
+                    <Two>
+                      <Field label="Brand">
+                        <input name="brand" className={inputCls} />
+                      </Field>
+                      <Field label="Model">
+                        <input name="model" className={inputCls} />
+                      </Field>
+                    </Two>
+                    <Two>
+                      <Field label="Room">
+                        <select name="room" className={inputCls}>{roomOptions}</select>
+                      </Field>
+                      <Field label="Installed">
+                        <input type="month" name="installedOn" className={inputCls} />
+                      </Field>
+                    </Two>
+                    <Two>
+                      <Field label="Warranty ends">
+                        <input type="month" name="warrantyEnds" className={inputCls} />
+                      </Field>
+                      <Field label="Service every">
+                        <select name="serviceEveryMonths" className={inputCls}>
+                          <option value="">No schedule</option>
+                          <option value="3">3 months</option>
+                          <option value="6">6 months</option>
+                          <option value="12">Year</option>
+                          <option value="24">2 years</option>
+                        </select>
+                      </Field>
+                    </Two>
+                    <Two>
+                      <Field label="Installer or store">
+                        <input name="installer" list="qa-cos" className={inputCls} />
+                      </Field>
+                      <Field label="Their phone">
+                        <input type="tel" name="installerPhone" className={inputCls} />
+                      </Field>
+                    </Two>
+                    <datalist id="qa-cos">{companies.map((c) => <option key={c} value={c} />)}</datalist>
                   </>
                 )}
                 {kind === "paint" && (

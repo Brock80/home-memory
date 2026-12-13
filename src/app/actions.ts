@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { DEMO_USER, getHomeForEdit, saveNewHome } from "@/lib/data";
 import type { CircuitItem, Job, PhotoKind, Quirk, Shutoff } from "@/lib/home";
-import { addCircuitItem, addJob, addPaint, addPhoto, addQuirk, createHome, NotAllowedError, type NewHome } from "@/lib/mutations";
+import { addAppliance, addCircuitItem, addJob, addPaint, addPhoto, addQuirk, createHome, markDone, NotAllowedError, type NewHome } from "@/lib/mutations";
+import { rowsToAppliances } from "@/lib/csv";
 import { Tier1Error } from "@/lib/tiers";
 
 export type Result = { ok: true; id?: string } | { ok: false; error: string };
@@ -62,6 +63,21 @@ export async function quickAdd(homeId: string, kind: string, f: FormData): Promi
         description: str(f, "description") ?? "",
         grounded: g === "yes" ? true : g === "no" ? false : undefined,
       });
+    } else if (kind === "appliance" || kind === "receipt") {
+      const every = str(f, "serviceEveryMonths");
+      const receipt = kind === "receipt" ? addPhoto(h, user, { kind: "receipt", src: str(f, "src") ?? "" }) : undefined;
+      addAppliance(h, user, {
+        name: str(f, "name") ?? "",
+        brand: str(f, "brand"),
+        model: str(f, "model"),
+        room: str(f, "room"),
+        installedOn: str(f, "installedOn"),
+        warrantyEnds: str(f, "warrantyEnds"),
+        installer: str(f, "installer"),
+        installerPhone: str(f, "installerPhone"),
+        serviceEveryMonths: every ? Number(every) : undefined,
+        receiptPhotoId: receipt?.id,
+      });
     } else if (kind === "photo") {
       const what = str(f, "what") ?? "other";
       const [pk, shutoff] = what.split(":") as [PhotoKind, Shutoff["kind"] | undefined];
@@ -79,6 +95,37 @@ export async function createHomeAction(input: NewHome): Promise<Result> {
     const h = createHome(DEMO_USER, input);
     await saveNewHome(h);
     return { ok: true, id: h.id };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function markDoneAction(homeId: string, kind: "task" | "service", index: number): Promise<Result> {
+  try {
+    const h = await getHomeForEdit(homeId);
+    if (!h) return { ok: false, error: "Home not found." };
+    const d = new Date();
+    markDone(h, DEMO_USER, kind, index, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Imports only the rows that pass every check; returns how many were added. */
+export async function importAppliancesAction(homeId: string, csv: string): Promise<Result & { added?: number }> {
+  try {
+    const h = await getHomeForEdit(homeId);
+    if (!h) return { ok: false, error: "Home not found." };
+    let added = 0;
+    for (const r of rowsToAppliances(csv)) {
+      if (!r.ok) continue;
+      addAppliance(h, DEMO_USER, r.appliance);
+      added++;
+    }
+    refresh();
+    return { ok: true, added };
   } catch (e) {
     return fail(e);
   }

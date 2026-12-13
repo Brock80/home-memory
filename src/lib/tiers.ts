@@ -30,6 +30,8 @@ export const FIELD_TIERS: Record<string, Tier> = {
   "paints": 3,
   "flooring": 3,
   "appliances": 3,
+  "appliances.receipt": 2,
+  "tasks": 3,
   // emergency
   "shutoffs": 3,
   "photos.interior": 2,

@@ -54,6 +54,19 @@ export const SAMPLE_HOMES: Home[] = [
       { kind: "renovation", doneOn: "2023-04-22", area: "Kitchen", description: "Quartz counters, island with two new 20A circuits", company: "Brightline Remodeling", costCents: 1820000 },
     ],
     paints: PAINTS_LARKSPUR,
+    appliances: [
+      { name: "Water heater", brand: "Rheem", model: "XG50T06EC36U1", room: "Basement", installedOn: "2019-06", warrantyEnds: "2025-06", installer: "Delta Flow Plumbing", installerPhone: "555-0142", serviceEveryMonths: 12, lastServiced: "2025-10" },
+      { name: "Furnace", brand: "Carrier", model: "59SC5A080", room: "Basement", installedOn: "2017-10", warrantyEnds: "2027-10", installer: "Northside Heating & Air", installerPhone: "555-0177", serviceEveryMonths: 12, lastServiced: "2026-10" },
+      { name: "Central air conditioner", brand: "Carrier", model: "24ACC636A003", room: "Exterior", installedOn: "2017-10", warrantyEnds: "2027-10", installer: "Northside Heating & Air", installerPhone: "555-0177", serviceEveryMonths: 12, lastServiced: "2026-05" },
+      { name: "Dishwasher", brand: "Bosch", model: "SHPM65Z55N", room: "Kitchen", installedOn: "2023-04", warrantyEnds: "2027-01", installer: "Brightline Remodeling", installerPhone: "555-0119" },
+      { name: "Refrigerator", brand: "LG", model: "LRMVS3006S", room: "Kitchen", installedOn: "2023-04", warrantyEnds: "2024-04", installer: "Appliance store delivery" },
+    ],
+    tasks: [
+      { title: "Replace furnace filter", everyMonths: 3, lastDone: "2026-08" },
+      { title: "Test smoke and CO detectors", everyMonths: 6, lastDone: "2026-07" },
+      { title: "Clean gutters", everyMonths: 6, lastDone: "2026-10" },
+      { title: "Clean dryer vent", everyMonths: 12, lastDone: "2026-02" },
+    ],
     shutoffs: [
       { kind: "water", location: "Basement, front wall, left of the water meter. Turn the red handle a quarter turn so it sits across the pipe." },
       { kind: "gas", location: "Outside, east side by the meter. Needs a wrench: a quarter turn. Let the gas company turn it back on." },

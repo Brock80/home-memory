@@ -15,8 +15,9 @@ describe("search", () => {
     expect(titles("bedroom paint")).toContain("Primary bedroom walls: Hale Navy");
   });
   it("finds repairs by company", () => {
-    expect(search(idx, "brightline").every((r) => r.section === "jobs")).toBe(true);
-    expect(search(idx, "brightline")).toHaveLength(2);
+    const r = search(idx, "brightline");
+    expect(r.filter((x) => x.section === "jobs")).toHaveLength(2);
+    expect(r.map((x) => x.section)).toContain("appliances"); // the dishwasher they installed
   });
   it("understands everyday words", () => {
     expect(titles("stove")).toContain("Electric range");
