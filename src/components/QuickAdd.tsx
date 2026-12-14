@@ -4,25 +4,9 @@ import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { quickAdd } from "@/app/actions";
 import { cleanPhoto } from "@/lib/photo";
-import {
-  Field,
-  inputCls,
-  PAINT_BRANDS,
-  PhotoButton,
-  SHEENS,
-  SURFACES,
-  TIER1_WARNING,
-  Two,
-} from "./ui";
+import { Field, inputCls, PAINT_BRANDS, PhotoButton, SHEENS, SURFACES, TIER1_WARNING, Two } from "./ui";
 
-export type AddKind =
-  | "receipt"
-  | "appliance"
-  | "photo"
-  | "paint"
-  | "job"
-  | "quirk"
-  | "outlet";
+export type AddKind = "receipt" | "appliance" | "photo" | "paint" | "job" | "quirk" | "outlet";
 const OPTIONS: [AddKind, string, string][] = [
   ["receipt", "Scan a receipt", "Snap it, then confirm the item"],
   ["appliance", "Appliance", "Model, warranty, installer"],
@@ -98,10 +82,7 @@ export default function QuickAdd({
     const f = new FormData(e.currentTarget);
     if (!kind) return;
     if (kind === "photo" || kind === "receipt") {
-      if (!photo)
-        return setError(
-          kind === "receipt" ? "Snap the receipt first." : "Add a photo first.",
-        );
+      if (!photo) return setError(kind === "receipt" ? "Snap the receipt first." : "Add a photo first.");
       f.set("src", photo);
     }
     start(async () => {
@@ -120,11 +101,7 @@ export default function QuickAdd({
       {pageKind !== undefined && (
         <button
           onClick={() => show(pageKind)}
-          aria-label={
-            pageKind
-              ? `Add ${OPTIONS.find((o) => o[0] === pageKind)![1].toLowerCase()}`
-              : "Add something"
-          }
+          aria-label={pageKind ? `Add ${OPTIONS.find((o) => o[0] === pageKind)![1].toLowerCase()}` : "Add something"}
           className="fixed bottom-24 right-5 z-20 flex h-15 w-15 items-center justify-center rounded-full bg-orange-500 text-4xl leading-none text-white shadow-lg sm:bottom-6"
         >
           +
@@ -153,9 +130,7 @@ export default function QuickAdd({
           >
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl font-bold">
-                {kind
-                  ? OPTIONS.find((o) => o[0] === kind)![1]
-                  : "What are you adding?"}
+                {kind ? OPTIONS.find((o) => o[0] === kind)![1] : "What are you adding?"}
               </h2>
               <button
                 onClick={() => setOpen(false)}
@@ -174,9 +149,7 @@ export default function QuickAdd({
                     className="flex min-h-21 flex-col items-center justify-center gap-1 rounded-2xl bg-slate-100 p-2 font-semibold dark:bg-slate-800"
                   >
                     {label}
-                    <span className="text-center text-sm font-normal opacity-70">
-                      {hint}
-                    </span>
+                    <span className="text-center text-sm font-normal opacity-70">{hint}</span>
                   </button>
                 ))}
               </div>
@@ -212,15 +185,10 @@ export default function QuickAdd({
                       </select>
                     </Field>
                     <Field label="Note">
-                      <input
-                        name="note"
-                        className={inputCls}
-                        placeholder="Optional"
-                      />
+                      <input name="note" className={inputCls} placeholder="Optional" />
                     </Field>
                     <p className="text-sm opacity-70">
-                      Location and camera details are removed from the photo
-                      before it&apos;s saved.
+                      Location and camera details are removed from the photo before it&apos;s saved.
                     </p>
                   </>
                 )}
@@ -245,21 +213,15 @@ export default function QuickAdd({
                       }
                     />
                     <p className="text-sm opacity-70">
-                      Automatic reading of receipts comes once an AI reading
-                      service is connected. For now, check the photo and fill in
-                      the item.
+                      Automatic reading of receipts comes once an AI reading service is connected. For now, check the
+                      photo and fill in the item.
                     </p>
                   </>
                 )}
                 {(kind === "appliance" || kind === "receipt") && (
                   <>
                     <Field label="What is it?">
-                      <input
-                        name="name"
-                        required
-                        className={inputCls}
-                        placeholder="Dishwasher, water heater…"
-                      />
+                      <input name="name" required className={inputCls} placeholder="Dishwasher, water heater…" />
                     </Field>
                     <Two>
                       <Field label="Brand">
@@ -276,20 +238,12 @@ export default function QuickAdd({
                         </select>
                       </Field>
                       <Field label="Installed">
-                        <input
-                          type="month"
-                          name="installedOn"
-                          className={inputCls}
-                        />
+                        <input type="month" name="installedOn" className={inputCls} />
                       </Field>
                     </Two>
                     <Two>
                       <Field label="Warranty ends">
-                        <input
-                          type="month"
-                          name="warrantyEnds"
-                          className={inputCls}
-                        />
+                        <input type="month" name="warrantyEnds" className={inputCls} />
                       </Field>
                       <Field label="Service every">
                         <select name="serviceEveryMonths" className={inputCls}>
@@ -303,18 +257,10 @@ export default function QuickAdd({
                     </Two>
                     <Two>
                       <Field label="Installer or store">
-                        <input
-                          name="installer"
-                          list="qa-cos"
-                          className={inputCls}
-                        />
+                        <input name="installer" list="qa-cos" className={inputCls} />
                       </Field>
                       <Field label="Their phone">
-                        <input
-                          type="tel"
-                          name="installerPhone"
-                          className={inputCls}
-                        />
+                        <input type="tel" name="installerPhone" className={inputCls} />
                       </Field>
                     </Two>
                     <datalist id="qa-cos">
@@ -342,12 +288,7 @@ export default function QuickAdd({
                     </Two>
                     <Two>
                       <Field label="Brand">
-                        <input
-                          name="brand"
-                          list="qa-brands"
-                          required
-                          className={inputCls}
-                        />
+                        <input name="brand" list="qa-brands" required className={inputCls} />
                       </Field>
                       <Field label="Color name">
                         <input name="colorName" required className={inputCls} />
@@ -355,18 +296,10 @@ export default function QuickAdd({
                     </Two>
                     <Two>
                       <Field label="Code">
-                        <input
-                          name="colorCode"
-                          className={inputCls}
-                          placeholder="SW 7029"
-                        />
+                        <input name="colorCode" className={inputCls} placeholder="SW 7029" />
                       </Field>
                       <Field label="Sheen">
-                        <select
-                          name="sheen"
-                          defaultValue="Eggshell"
-                          className={inputCls}
-                        >
+                        <select name="sheen" defaultValue="Eggshell" className={inputCls}>
                           {SHEENS.map((s) => (
                             <option key={s}>{s}</option>
                           ))}
@@ -375,19 +308,10 @@ export default function QuickAdd({
                     </Two>
                     <Two>
                       <Field label="Closest color">
-                        <input
-                          type="color"
-                          name="hex"
-                          defaultValue="#d9d4c7"
-                          className={`${inputCls} h-12 p-1`}
-                        />
+                        <input type="color" name="hex" defaultValue="#d9d4c7" className={`${inputCls} h-12 p-1`} />
                       </Field>
                       <Field label="Leftover can">
-                        <input
-                          name="leftover"
-                          className={inputCls}
-                          placeholder="Garage shelf"
-                        />
+                        <input name="leftover" className={inputCls} placeholder="Garage shelf" />
                       </Field>
                     </Two>
                     <datalist id="qa-brands">
@@ -401,12 +325,7 @@ export default function QuickAdd({
                   <>
                     <Two>
                       <Field label="When">
-                        <input
-                          type="month"
-                          name="doneOn"
-                          required
-                          className={inputCls}
-                        />
+                        <input type="month" name="doneOn" required className={inputCls} />
                       </Field>
                       <Field label="Type">
                         <select name="kind" className={inputCls}>
@@ -426,20 +345,10 @@ export default function QuickAdd({
                     </Field>
                     <Two>
                       <Field label="Company">
-                        <input
-                          name="company"
-                          list="qa-cos"
-                          className={inputCls}
-                        />
+                        <input name="company" list="qa-cos" className={inputCls} />
                       </Field>
                       <Field label="Cost ($)">
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          name="cost"
-                          className={inputCls}
-                        />
+                        <input type="number" min="0" step="0.01" name="cost" className={inputCls} />
                       </Field>
                     </Two>
                     <datalist id="qa-cos">
@@ -474,9 +383,7 @@ export default function QuickAdd({
                         placeholder="What happens, when, what you've tried"
                       />
                     </Field>
-                    <p className="text-sm text-amber-700 dark:text-amber-400">
-                      {TIER1_WARNING}
-                    </p>
+                    <p className="text-sm text-amber-700 dark:text-amber-400">{TIER1_WARNING}</p>
                   </>
                 )}
                 {kind === "outlet" && (
@@ -526,10 +433,7 @@ export default function QuickAdd({
                   </>
                 )}
                 {error && (
-                  <p
-                    role="alert"
-                    className="font-semibold text-red-700 dark:text-red-400"
-                  >
+                  <p role="alert" className="font-semibold text-red-700 dark:text-red-400">
                     {error}
                   </p>
                 )}

@@ -39,7 +39,9 @@ async function Appliances({ params }: { params: Promise<{ id: string }> }) {
           Import from a spreadsheet
         </Link>
       </p>
-      {list.length === 0 && <p className="mt-6 opacity-70">No appliances yet. Tap + and choose Appliance or Scan a receipt.</p>}
+      {list.length === 0 && (
+        <p className="mt-6 opacity-70">No appliances yet. Tap + and choose Appliance or Scan a receipt.</p>
+      )}
       <div className="mt-4 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))]">
         {list.map((a, i) => {
           const w = warranty(a);
@@ -49,7 +51,11 @@ async function Appliances({ params }: { params: Promise<{ id: string }> }) {
                 <h2 className="text-xl font-bold">{a.name}</h2>
                 {w.state !== "none" && (
                   <span className={`rounded-full px-3 text-sm font-semibold ${TAG[w.state]}`}>
-                    {w.state === "ended" ? "Warranty ended" : w.state === "ending" ? `Warranty ends in ${w.days} days` : "Under warranty"}
+                    {w.state === "ended"
+                      ? "Warranty ended"
+                      : w.state === "ending"
+                        ? `Warranty ends in ${w.days} days`
+                        : "Under warranty"}
                   </span>
                 )}
               </div>
@@ -58,10 +64,17 @@ async function Appliances({ params }: { params: Promise<{ id: string }> }) {
                 {a.room}
                 {a.installedOn && ` · installed ${monthLabel(a.installedOn)}`}
               </p>
-              <p className="mt-2 text-sm">{w.state === "none" ? "No warranty recorded" : w.state === "ended" ? `Warranty ended ${w.label}` : `Warranty until ${w.label}`}</p>
+              <p className="mt-2 text-sm">
+                {w.state === "none"
+                  ? "No warranty recorded"
+                  : w.state === "ended"
+                    ? `Warranty ended ${w.label}`
+                    : `Warranty until ${w.label}`}
+              </p>
               {a.serviceEveryMonths ? (
                 <p className="text-sm">
-                  Service every {a.serviceEveryMonths} months · last {a.lastServiced ? monthLabel(a.lastServiced) : "never recorded"}
+                  Service every {a.serviceEveryMonths} months · last{" "}
+                  {a.lastServiced ? monthLabel(a.lastServiced) : "never recorded"}
                 </p>
               ) : null}
               <p className="mt-3">

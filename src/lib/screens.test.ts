@@ -13,7 +13,12 @@ describe("electrical map", () => {
   });
 
   it("lists ungrounded outlets", () => {
-    expect(ungroundedOutlets(h).map((i) => i.description)).toEqual(["TV wall", "Couch side", "Both nightstands", "Desk wall"]);
+    expect(ungroundedOutlets(h).map((i) => i.description)).toEqual([
+      "TV wall",
+      "Couch side",
+      "Both nightstands",
+      "Desk wall",
+    ]);
   });
 
   it("does not return a home to someone without access", async () => {

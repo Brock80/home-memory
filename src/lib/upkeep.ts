@@ -10,8 +10,10 @@ const addMonths = (s: string, n: number) => {
   return new Date(d.getFullYear(), d.getMonth() + n, 1);
 };
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-export const daysBetween = (from: Date, to: Date) => Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / 864e5);
-export const monthLabel = (s?: string) => (ym(s) ? ym(s)!.toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "");
+export const daysBetween = (from: Date, to: Date) =>
+  Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / 864e5);
+export const monthLabel = (s?: string) =>
+  ym(s) ? ym(s)!.toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
 
 export type WarrantyState = { state: "none" } | { state: "active" | "ending" | "ended"; days: number; label: string };
 
@@ -20,17 +22,49 @@ export function warranty(a: Appliance, today = new Date()): WarrantyState {
   if (!a.warrantyEnds || !ym(a.warrantyEnds)) return { state: "none" };
   const days = daysBetween(today, addMonths(a.warrantyEnds, 1));
   const label = monthLabel(a.warrantyEnds);
-  return { state: days < 0 ? "ended" : days <= 90 ? "ending" : "active", days, label };
+  return {
+    state: days < 0 ? "ended" : days <= 90 ? "ending" : "active",
+    days,
+    label,
+  };
 }
 
-export interface ScheduleItem { kind: "task" | "service"; index: number; title: string; everyMonths: number; last?: string; due: Date; days: number; who?: string; phone?: string }
+export interface ScheduleItem {
+  kind: "task" | "service";
+  index: number;
+  title: string;
+  everyMonths: number;
+  last?: string;
+  due: Date;
+  days: number;
+  who?: string;
+  phone?: string;
+}
 
 /** Everything with a schedule. Never done counts as due today. */
 export function schedule(h: Home, today = new Date()): ScheduleItem[] {
   const items: Omit<ScheduleItem, "due" | "days">[] = [
-    ...(h.tasks ?? []).map((t, index) => ({ kind: "task" as const, index, title: t.title, everyMonths: t.everyMonths, last: t.lastDone })),
+    ...(h.tasks ?? []).map((t, index) => ({
+      kind: "task" as const,
+      index,
+      title: t.title,
+      everyMonths: t.everyMonths,
+      last: t.lastDone,
+    })),
     ...(h.appliances ?? []).flatMap((a, index) =>
-      a.serviceEveryMonths ? [{ kind: "service" as const, index, title: `Service the ${a.name.toLowerCase()}`, everyMonths: a.serviceEveryMonths, last: a.lastServiced, who: a.installer, phone: a.installerPhone }] : [],
+      a.serviceEveryMonths
+        ? [
+            {
+              kind: "service" as const,
+              index,
+              title: `Service the ${a.name.toLowerCase()}`,
+              everyMonths: a.serviceEveryMonths,
+              last: a.lastServiced,
+              who: a.installer,
+              phone: a.installerPhone,
+            },
+          ]
+        : [],
     ),
   ];
   return items
@@ -41,16 +75,42 @@ export function schedule(h: Home, today = new Date()): ScheduleItem[] {
     .sort((a, b) => a.days - b.days);
 }
 
-export interface Reminder { title: string; days: number; kind: "maintenance" | "warranty"; ref?: ScheduleItem; who?: string; phone?: string; label?: string }
+export interface Reminder {
+  title: string;
+  days: number;
+  kind: "maintenance" | "warranty";
+  ref?: ScheduleItem;
+  who?: string;
+  phone?: string;
+  label?: string;
+}
 
 /** Maintenance due within 30 days (or overdue) and warranties ending within 90 days. */
 export function reminders(h: Home, today = new Date()): Reminder[] {
   const m: Reminder[] = schedule(h, today)
     .filter((x) => x.days <= 30)
-    .map((x) => ({ title: x.title, days: x.days, kind: "maintenance", ref: x, who: x.who, phone: x.phone }));
+    .map((x) => ({
+      title: x.title,
+      days: x.days,
+      kind: "maintenance",
+      ref: x,
+      who: x.who,
+      phone: x.phone,
+    }));
   const w: Reminder[] = (h.appliances ?? []).flatMap((a) => {
     const s = warranty(a, today);
-    return s.state === "ending" ? [{ title: `${a.name} warranty ends`, days: s.days, kind: "warranty" as const, who: a.installer, phone: a.installerPhone, label: s.label }] : [];
+    return s.state === "ending"
+      ? [
+          {
+            title: `${a.name} warranty ends`,
+            days: s.days,
+            kind: "warranty" as const,
+            who: a.installer,
+            phone: a.installerPhone,
+            label: s.label,
+          },
+        ]
+      : [];
   });
   return [...m, ...w].sort((a, b) => a.days - b.days);
 }

@@ -32,7 +32,10 @@ function Explain({ word }: { word: string }) {
         {word}
       </button>
       {open && (
-        <span role="note" className="absolute left-0 top-full z-20 mt-1 block w-64 rounded-lg bg-slate-900 p-3 text-left text-sm font-normal leading-snug text-white shadow-lg">
+        <span
+          role="note"
+          className="absolute left-0 top-full z-20 mt-1 block w-64 rounded-lg bg-slate-900 p-3 text-left text-sm font-normal leading-snug text-white shadow-lg"
+        >
           {GLOSSARY[word]}
         </span>
       )}
@@ -44,7 +47,9 @@ function Explain({ word }: { word: string }) {
 export default function WithTerms({ text }: { text: string }) {
   return (
     <>
-      {text.split(RE).map((part, i) => (GLOSSARY[part] ? <Explain key={i} word={part} /> : <Fragment key={i}>{part}</Fragment>))}
+      {text
+        .split(RE)
+        .map((part, i) => (GLOSSARY[part] ? <Explain key={i} word={part} /> : <Fragment key={i}>{part}</Fragment>))}
     </>
   );
 }

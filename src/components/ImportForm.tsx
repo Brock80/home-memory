@@ -18,16 +18,32 @@ export default function ImportForm({ homeId }: { homeId: string }) {
     <div className="mt-6 grid gap-4">
       <label className="grid gap-1 text-sm font-semibold">
         Choose a CSV file
-        <input type="file" accept=".csv,text/csv" className={`${inputCls} py-2`} onChange={async (e) => e.target.files?.[0] && setText(await e.target.files[0].text())} />
+        <input
+          type="file"
+          accept=".csv,text/csv"
+          className={`${inputCls} py-2`}
+          onChange={async (e) => e.target.files?.[0] && setText(await e.target.files[0].text())}
+        />
       </label>
       <label className="grid gap-1 text-sm font-semibold">
         Or paste rows
-        <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} className={`${inputCls} py-2 font-mono text-sm`} placeholder={CSV_COLUMNS.join(",")} />
+        <textarea
+          rows={6}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          className={`${inputCls} py-2 font-mono text-sm`}
+          placeholder={CSV_COLUMNS.join(",")}
+        />
       </label>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => navigator.clipboard.writeText(CSV_TEMPLATE).then(() => setNote("Template copied."), () => setNote("Copy was blocked."))}
+          onClick={() =>
+            navigator.clipboard.writeText(CSV_TEMPLATE).then(
+              () => setNote("Template copied."),
+              () => setNote("Copy was blocked."),
+            )
+          }
           className="min-h-11 rounded-xl border border-slate-300 px-4 dark:border-slate-600"
         >
           Copy template
@@ -51,9 +67,17 @@ export default function ImportForm({ homeId }: { homeId: string }) {
                 {rows.map((r, i) => (
                   <tr key={i} className="border-b border-slate-200 dark:border-slate-700">
                     <td className="py-2 pr-3">{r.ok ? r.appliance.name : r.name}</td>
-                    <td className="py-2 pr-3">{r.ok ? [r.appliance.brand, r.appliance.model].filter(Boolean).join(" ") : ""}</td>
+                    <td className="py-2 pr-3">
+                      {r.ok ? [r.appliance.brand, r.appliance.model].filter(Boolean).join(" ") : ""}
+                    </td>
                     <td className="py-2 pr-3">{r.ok ? r.appliance.room : ""}</td>
-                    <td className="py-2">{r.ok ? <span className="font-semibold text-green-700 dark:text-green-400">Ready</span> : <span className="font-semibold text-red-700 dark:text-red-400">{r.error}</span>}</td>
+                    <td className="py-2">
+                      {r.ok ? (
+                        <span className="font-semibold text-green-700 dark:text-green-400">Ready</span>
+                      ) : (
+                        <span className="font-semibold text-red-700 dark:text-red-400">{r.error}</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

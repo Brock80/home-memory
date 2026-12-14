@@ -14,7 +14,10 @@ describe("warranties", () => {
   it("knows active, ending and ended", () => {
     const byName = (n: string) => h.appliances!.find((a) => a.name === n)!;
     expect(warranty(byName("Furnace"), today).state).toBe("active");
-    expect(warranty(byName("Dishwasher"), today)).toMatchObject({ state: "ending", days: 50 }); // covers all of Jan 2027, so it lapses Feb 1
+    expect(warranty(byName("Dishwasher"), today)).toMatchObject({
+      state: "ending",
+      days: 50,
+    }); // covers all of Jan 2027, so it lapses Feb 1
     expect(warranty(byName("Water heater"), today).state).toBe("ended");
     expect(warranty({ name: "Lamp" }, today).state).toBe("none");
   });
@@ -23,7 +26,12 @@ describe("warranties", () => {
 describe("reminders and health", () => {
   it("lists overdue and soon-due upkeep, and warranties ending", () => {
     const r = reminders(h, today).map((x) => x.title);
-    expect(r).toEqual(["Service the water heater", "Replace furnace filter", "Test smoke and CO detectors", "Dishwasher warranty ends"]);
+    expect(r).toEqual([
+      "Service the water heater",
+      "Replace furnace filter",
+      "Test smoke and CO detectors",
+      "Dishwasher warranty ends",
+    ]);
   });
   it("treats never-done tasks as due now", () => {
     const n = createHome("o", { nickname: "x", rooms: ["A"], shutoffs: [] });
@@ -44,11 +52,24 @@ describe("reminders and health", () => {
 
 describe("appliances", () => {
   it("validates input and blocks codes", () => {
-    const n = createHome("o", { nickname: "x", rooms: ["Kitchen"], shutoffs: [] });
-    addAppliance(n, "o", { name: "Microwave", installedOn: "2024-05", serviceEveryMonths: 0 });
+    const n = createHome("o", {
+      nickname: "x",
+      rooms: ["Kitchen"],
+      shutoffs: [],
+    });
+    addAppliance(n, "o", {
+      name: "Microwave",
+      installedOn: "2024-05",
+      serviceEveryMonths: 0,
+    });
     expect(n.appliances).toHaveLength(1);
     expect(() => addAppliance(n, "o", { name: "Oven", installedOn: "May 2024" })).toThrow("month");
-    expect(() => addAppliance(n, "o", { name: "Smart lock", model: "keypad code is 1234" })).toThrow(Tier1Error);
+    expect(() =>
+      addAppliance(n, "o", {
+        name: "Smart lock",
+        model: "keypad code is 1234",
+      }),
+    ).toThrow(Tier1Error);
   });
   it("transfers with the house, without receipts", () => {
     const n = structuredClone(h);
@@ -83,8 +104,19 @@ describe("spreadsheet import", () => {
     const rows = rowsToAppliances(
       'name,brand,model,room,installed,warranty_end,installer,phone,service_every_months\nWasher,Whirlpool,"WTW, 5000",Laundry,2022-03,3/2027,Store,555-0100,0\n,LG,Y,Kitchen,,,,,\nDryer,LG,D,Laundry,March 2022,,,,\nLock,X,"door code is 4412",,,,,,\n',
     );
-    expect(rows[0]).toMatchObject({ ok: true, appliance: { name: "Washer", model: "WTW, 5000", warrantyEnds: "2027-03" } });
-    expect(rows.slice(1).map((r) => (r.ok ? "ok" : r.error))).toEqual(["Name is missing", "Installed date not understood", "Looks like it contains a code or password"]);
+    expect(rows[0]).toMatchObject({
+      ok: true,
+      appliance: {
+        name: "Washer",
+        model: "WTW, 5000",
+        warrantyEnds: "2027-03",
+      },
+    });
+    expect(rows.slice(1).map((r) => (r.ok ? "ok" : r.error))).toEqual([
+      "Name is missing",
+      "Installed date not understood",
+      "Looks like it contains a code or password",
+    ]);
   });
   it("understands common month formats", () => {
     expect(toMonth("2024-5-17")).toBe("2024-05");

@@ -4,7 +4,16 @@ import Link from "next/link";
 import type { CompletionItem } from "@/lib/home";
 import { openQuickAdd, type AddKind } from "./QuickAdd";
 
-const ACTION: Record<CompletionItem["key"], AddKind | null> = { rooms: null, water: null, panel: null, shutoffPhoto: "photo", outlets: "outlet", paint: "paint", job: "job", appliance: "appliance" };
+const ACTION: Record<CompletionItem["key"], AddKind | null> = {
+  rooms: null,
+  water: null,
+  panel: null,
+  shutoffPhoto: "photo",
+  outlets: "outlet",
+  paint: "paint",
+  job: "job",
+  appliance: "appliance",
+};
 
 export default function CompletionCard({ items, percent }: { items: CompletionItem[]; percent: number }) {
   const missing = items.filter((i) => !i.done);
@@ -23,11 +32,19 @@ export default function CompletionCard({ items, percent }: { items: CompletionIt
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1">
         {missing.map((i) =>
           ACTION[i.key] ? (
-            <button key={i.key} onClick={() => openQuickAdd(ACTION[i.key])} className="min-h-11 flex-none rounded-full bg-white px-4 text-sm dark:bg-slate-900">
+            <button
+              key={i.key}
+              onClick={() => openQuickAdd(ACTION[i.key])}
+              className="min-h-11 flex-none rounded-full bg-white px-4 text-sm dark:bg-slate-900"
+            >
               + {i.label}
             </button>
           ) : (
-            <Link key={i.key} href="/setup" className="flex min-h-11 flex-none items-center rounded-full bg-white px-4 text-sm dark:bg-slate-900">
+            <Link
+              key={i.key}
+              href="/setup"
+              className="flex min-h-11 flex-none items-center rounded-full bg-white px-4 text-sm dark:bg-slate-900"
+            >
               + {i.label}
             </Link>
           ),

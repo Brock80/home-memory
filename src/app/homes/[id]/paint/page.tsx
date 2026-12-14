@@ -19,7 +19,10 @@ export default function PaintPage({ params }: { params: Promise<{ id: string }> 
 const month = (ym?: string) => {
   if (!ym) return undefined;
   const [y, m] = ym.split("-").map(Number);
-  return new Date(y, (m || 1) - 1, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  return new Date(y, (m || 1) - 1, 1).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
 };
 
 // Private data: fetched fresh on every request and every view is logged.
@@ -35,7 +38,8 @@ async function Paint({ params }: { params: Promise<{ id: string }> }) {
     <>
       <h1 className="text-3xl font-bold sm:text-4xl">Paint colors</h1>
       <p className="mt-1 opacity-70">
-        {home.paints.length} colors in {rooms.length} rooms · tap a color for where it was bought and where the leftover is
+        {home.paints.length} colors in {rooms.length} rooms · tap a color for where it was bought and where the leftover
+        is
       </p>
       <HomeNav id={home.id} current="paint" due={reminders(home).length} />
 
@@ -54,7 +58,10 @@ async function Paint({ params }: { params: Promise<{ id: string }> }) {
                 <li key={i} className="border-b border-slate-200 py-2 last:border-0 dark:border-slate-700">
                   <details className="group">
                     <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3">
-                      <span className="h-8 w-8 flex-none rounded-full border border-black/10" style={{ background: p.hex ?? "#ccc" }} />
+                      <span
+                        className="h-8 w-8 flex-none rounded-full border border-black/10"
+                        style={{ background: p.hex ?? "#ccc" }}
+                      />
                       <span className="flex-1">
                         <span className="text-sm opacity-60">{p.surface}</span>
                         <span className="block font-semibold">{p.colorName}</span>
@@ -72,7 +79,9 @@ async function Paint({ params }: { params: Promise<{ id: string }> }) {
                     <dl className="mb-1 ml-11 mt-1 text-sm opacity-80">
                       <div>
                         <dt className="inline">Bought: </dt>
-                        <dd className="inline">{[p.purchasedWhere, month(p.purchasedOn)].filter(Boolean).join(", ") || "Not recorded"}</dd>
+                        <dd className="inline">
+                          {[p.purchasedWhere, month(p.purchasedOn)].filter(Boolean).join(", ") || "Not recorded"}
+                        </dd>
                       </div>
                       <div>
                         <dt className="inline">Leftover paint: </dt>
@@ -87,9 +96,7 @@ async function Paint({ params }: { params: Promise<{ id: string }> }) {
         ))}
       </div>
 
-      {missing.length > 0 && (
-        <p className="mt-6 text-sm opacity-70">No paint recorded yet for {missing.join(", ")}.</p>
-      )}
+      {missing.length > 0 && <p className="mt-6 text-sm opacity-70">No paint recorded yet for {missing.join(", ")}.</p>}
     </>
   );
 }

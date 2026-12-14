@@ -17,27 +17,27 @@ export const FIELD_TIERS: Record<string, Tier> = {
   "panel.brand": 3,
   "panel.mainAmps": 3,
   "panel.location": 3,
-  "breakers": 2,
-  "circuitItems": 2,
+  breakers: 2,
+  circuitItems: 2,
   // history
-  "quirks": 3,
+  quirks: 3,
   "jobs.description": 3,
   "jobs.doneOn": 3,
   "jobs.company": 3,
   "jobs.costCents": 2,
-  "receipts": 2,
+  receipts: 2,
   // finishes
-  "paints": 3,
-  "flooring": 3,
-  "appliances": 3,
+  paints: 3,
+  flooring: 3,
+  appliances: 3,
   "appliances.receipt": 2,
-  "tasks": 3,
+  tasks: 3,
   // emergency
-  "shutoffs": 3,
+  shutoffs: 3,
   "photos.interior": 2,
   // account
-  "accessLog": 2,
-  "memberships": 2,
+  accessLog: 2,
+  memberships: 2,
 };
 
 /** Fields that must never exist. Any attempt to store one is rejected. */
@@ -104,12 +104,19 @@ export type NoteCheck = { ok: true } | { ok: false; reason: string };
 /** Scans free text (quirk notes, job descriptions) for tier 1 content before saving. */
 export function checkNote(text: string): NoteCheck {
   for (const [re, what] of WORD_PATTERNS) {
-    if (re.test(text)) return { ok: false, reason: `This looks like it contains ${what}. Please remove it before saving.` };
+    if (re.test(text))
+      return {
+        ok: false,
+        reason: `This looks like it contains ${what}. Please remove it before saving.`,
+      };
   }
   for (const m of text.matchAll(/(?:\d[ -]?){13,19}/g)) {
     const digits = m[0].replace(/\D/g, "");
     if (digits.length >= 13 && luhn(digits)) {
-      return { ok: false, reason: "This looks like it contains a card number. Please remove it before saving." };
+      return {
+        ok: false,
+        reason: "This looks like it contains a card number. Please remove it before saving.",
+      };
     }
   }
   return { ok: true };

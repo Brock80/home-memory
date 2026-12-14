@@ -2,7 +2,17 @@
 import type { Appliance } from "./home";
 import { checkNote } from "./tiers";
 
-export const CSV_COLUMNS = ["name", "brand", "model", "room", "installed", "warranty_end", "installer", "phone", "service_every_months"] as const;
+export const CSV_COLUMNS = [
+  "name",
+  "brand",
+  "model",
+  "room",
+  "installed",
+  "warranty_end",
+  "installer",
+  "phone",
+  "service_every_months",
+] as const;
 export const CSV_TEMPLATE = `${CSV_COLUMNS.join(",")}\nWasher,Whirlpool,WTW5000DW,Laundry,2022-03,2025-03,Appliance store,555-0100,0\n`;
 
 export function parseCsv(text: string): string[][] {

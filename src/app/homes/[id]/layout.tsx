@@ -22,7 +22,10 @@ async function AddButton({ params }: { params: Promise<{ id: string }> }) {
     <QuickAdd
       homeId={h.id}
       rooms={h.rooms}
-      breakers={h.breakers.map((b) => ({ position: b.position, label: b.label }))}
+      breakers={h.breakers.map((b) => ({
+        position: b.position,
+        label: b.label,
+      }))}
       companies={[...new Set(h.jobs.map((j) => j.company).filter((c): c is string => !!c))]}
     />
   );

@@ -13,17 +13,68 @@ function sampleHome(): Home {
     owner: { name: "Sam Seller", email: "sam@example.com", phone: "555-0100" },
     rooms: ["Kitchen", "Bathroom"],
     panel: { brand: "Square D", mainAmps: 200, location: "Basement" },
-    breakers: [{ position: 1, amps: 20, label: "Kitchen", items: [{ room: "Kitchen", kind: "outlet", description: "Island", grounded: true }] }],
-    quirks: [{ area: "Bathroom", description: "Tub drains slowly", status: "open", notedOn: "2025-11-01" }],
-    jobs: [{ kind: "repair", doneOn: "2024-09-01", area: "Kitchen", description: "New disposal", company: "Delta Flow Plumbing", costCents: 42000, receiptIds: ["r1"] }],
-    paints: [{ room: "Kitchen", brand: "Behr", colorName: "Blank Canvas", colorCode: "DC-003", sheen: "Satin" }],
+    breakers: [
+      {
+        position: 1,
+        amps: 20,
+        label: "Kitchen",
+        items: [
+          {
+            room: "Kitchen",
+            kind: "outlet",
+            description: "Island",
+            grounded: true,
+          },
+        ],
+      },
+    ],
+    quirks: [
+      {
+        area: "Bathroom",
+        description: "Tub drains slowly",
+        status: "open",
+        notedOn: "2025-11-01",
+      },
+    ],
+    jobs: [
+      {
+        kind: "repair",
+        doneOn: "2024-09-01",
+        area: "Kitchen",
+        description: "New disposal",
+        company: "Delta Flow Plumbing",
+        costCents: 42000,
+        receiptIds: ["r1"],
+      },
+    ],
+    paints: [
+      {
+        room: "Kitchen",
+        brand: "Behr",
+        colorName: "Blank Canvas",
+        colorCode: "DC-003",
+        sheen: "Satin",
+      },
+    ],
     shutoffs: [{ kind: "water", location: "Basement front wall", photoId: "p1" }],
     interiorPhotoIds: ["p2"],
     members: [
       { userId: "seller", role: "owner", sections: [], canEdit: true },
-      { userId: "sitter", role: "guest", sections: ["shutoffs"], canEdit: false, expiresAt: new Date("2027-01-01") },
+      {
+        userId: "sitter",
+        role: "guest",
+        sections: ["shutoffs"],
+        canEdit: false,
+        expiresAt: new Date("2027-01-01"),
+      },
     ],
-    accessLog: [{ userId: "sitter", action: "viewed shutoffs", at: new Date("2026-12-01") }],
+    accessLog: [
+      {
+        userId: "sitter",
+        action: "viewed shutoffs",
+        at: new Date("2026-12-01"),
+      },
+    ],
   };
 }
 
@@ -32,7 +83,12 @@ describe("tier 1 is never stored", () => {
     expect(() => assertNoTier1Fields({ alarmCode: "1234" })).toThrow(Tier1Error);
     expect(() => assertNoTier1Fields({ security: { wifiPassword: "x" } })).toThrow(Tier1Error);
     expect(() => assertNoTier1Fields({ rooms: [{ cameraLocations: "porch" }] })).toThrow(Tier1Error);
-    expect(() => validateHome({ ...sampleHome(), ...({ lockCode: "9" } as object) } as Home)).toThrow(Tier1Error);
+    expect(() =>
+      validateHome({
+        ...sampleHome(),
+        ...({ lockCode: "9" } as object),
+      } as Home),
+    ).toThrow(Tier1Error);
   });
 
   it("allows the monitored-system yes/no flag", () => {
@@ -63,13 +119,21 @@ describe("tier 1 is never stored", () => {
 
   it("rejects a quirk note with a code when validating a home", () => {
     const h = sampleHome();
-    h.quirks.push({ area: "Front door", description: "door code is 1234", status: "open", notedOn: "2026-12-01" });
+    h.quirks.push({
+      area: "Front door",
+      description: "door code is 1234",
+      status: "open",
+      notedOn: "2026-12-01",
+    });
     expect(() => validateHome(h)).toThrow(Tier1Error);
   });
 });
 
 describe("transfer at sale", () => {
-  const all = { sections: ["electrical", "quirks", "jobs", "paints", "shutoffs"] as const, includeBreakerMap: true };
+  const all = {
+    sections: ["electrical", "quirks", "jobs", "paints", "shutoffs"] as const,
+    includeBreakerMap: true,
+  };
 
   it("strips tier 2 personal details", () => {
     const r = buildTransferRecord(sampleHome(), { ...all, sections: [...all.sections] }, "buyer");
@@ -101,7 +165,11 @@ describe("transfer at sale", () => {
   it("ends the seller's access once the buyer is verified, and the seller keeps an export", () => {
     const h = sampleHome();
     expect(canView(h, "seller", "paints")).toBe(true);
-    const { buyerHome, sellerExport } = completeTransfer(h, { sections: [...all.sections], includeBreakerMap: true }, "buyer");
+    const { buyerHome, sellerExport } = completeTransfer(
+      h,
+      { sections: [...all.sections], includeBreakerMap: true },
+      "buyer",
+    );
     expect(canView(h, "seller", "paints")).toBe(false);
     expect(canView(h, "sitter", "shutoffs")).toBe(false);
     expect(canView(buyerHome, "buyer", "paints")).toBe(true);

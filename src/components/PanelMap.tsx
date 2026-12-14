@@ -17,9 +17,25 @@ function Warn({ label }: { label: string }) {
   );
 }
 
-const KIND: Record<CircuitItem["kind"], string> = { outlet: "Outlet", light: "Light", appliance: "Appliance", switch: "Switch", other: "Other" };
+const KIND: Record<CircuitItem["kind"], string> = {
+  outlet: "Outlet",
+  light: "Light",
+  appliance: "Appliance",
+  switch: "Switch",
+  other: "Other",
+};
 
-export default function PanelMap({ brand, mainAmps, breakers, rooms }: { brand?: string; mainAmps?: number; breakers: Breaker[]; rooms: RoomItems[] }) {
+export default function PanelMap({
+  brand,
+  mainAmps,
+  breakers,
+  rooms,
+}: {
+  brand?: string;
+  mainAmps?: number;
+  breakers: Breaker[];
+  rooms: RoomItems[];
+}) {
   const [sel, setSel] = useState<number | null>(null);
   const [room, setRoom] = useState(rooms[0]?.room ?? "");
   const current = breakers.find((b) => b.position === sel);
@@ -27,7 +43,13 @@ export default function PanelMap({ brand, mainAmps, breakers, rooms }: { brand?:
   const pick = (n: number) => {
     setSel((s) => (s === n ? null : n));
     // Wait for the detail card to render, then bring it into view above the tab bar.
-    requestAnimationFrame(() => document.getElementById("breaker-detail")?.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" }));
+    requestAnimationFrame(() =>
+      document.getElementById("breaker-detail")?.scrollIntoView({
+        block: "center",
+        inline: "nearest",
+        behavior: "smooth",
+      }),
+    );
   };
 
   return (

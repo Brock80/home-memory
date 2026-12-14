@@ -15,7 +15,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Home Memory",
   description: "A private record of how your house works",
-  appleWebApp: { capable: true, title: "Home Memory", statusBarStyle: "default" },
+  appleWebApp: {
+    capable: true,
+    title: "Home Memory",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
@@ -25,10 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full overflow-x-clip">{children}</body>
     </html>
   );

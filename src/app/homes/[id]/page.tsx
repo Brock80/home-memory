@@ -32,7 +32,9 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
   // The search index only holds sections this person may see.
   const index = buildIndex(home).filter((e) => may(e.section));
   const open = !may("quirks") ? [] : home.quirks.filter((q) => q.status !== "fixed");
-  const recent = !may("jobs") ? [] : [...home.jobs].sort((a, b) => (b.doneOn ?? "").localeCompare(a.doneOn ?? "")).slice(0, 3);
+  const recent = !may("jobs")
+    ? []
+    : [...home.jobs].sort((a, b) => (b.doneOn ?? "").localeCompare(a.doneOn ?? "")).slice(0, 3);
 
   return (
     <>
@@ -56,21 +58,38 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       <div className="mt-6">
-        <EmergencyButtons shutoffs={home.shutoffs.map((s) => ({ ...s, photo: home.photos?.find((p) => p.id === s.photoId)?.src }))} />
+        <EmergencyButtons
+          shutoffs={home.shutoffs.map((s) => ({
+            ...s,
+            photo: home.photos?.find((p) => p.id === s.photoId)?.src,
+          }))}
+        />
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <Link href={`/homes/${home.id}/electrical`} className="rounded-2xl bg-slate-100 p-5 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">
+        <Link
+          href={`/homes/${home.id}/electrical`}
+          className="rounded-2xl bg-slate-100 p-5 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
+        >
           <h2 className="text-xl font-bold">Electrical panel</h2>
           <p className="opacity-75">
-            {home.breakers.length} breakers · {home.breakers.reduce((n, b) => n + b.items.length, 0)} outlets, lights and appliances
+            {home.breakers.length} breakers · {home.breakers.reduce((n, b) => n + b.items.length, 0)} outlets, lights
+            and appliances
           </p>
         </Link>
-        <Link href={`/homes/${home.id}/paint`} className="rounded-2xl bg-slate-100 p-5 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">
+        <Link
+          href={`/homes/${home.id}/paint`}
+          className="rounded-2xl bg-slate-100 p-5 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
+        >
           <h2 className="text-xl font-bold">Paint colors</h2>
           <div className="mt-2 flex gap-1">
             {home.paints.slice(0, 8).map((p, i) => (
-              <span key={i} title={p.colorName} className="h-6 w-6 rounded-full border border-black/10" style={{ background: p.hex ?? "#ccc" }} />
+              <span
+                key={i}
+                title={p.colorName}
+                className="h-6 w-6 rounded-full border border-black/10"
+                style={{ background: p.hex ?? "#ccc" }}
+              />
             ))}
           </div>
           <p className="mt-1 opacity-75">
@@ -85,7 +104,8 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
           <ul className="mt-2 space-y-2">
             {open.map((q, i) => (
               <li key={i} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
-                <b>{q.area}</b> <span className="text-sm opacity-60">· {q.status === "watching" ? "watching" : "open"}</span>
+                <b>{q.area}</b>{" "}
+                <span className="text-sm opacity-60">· {q.status === "watching" ? "watching" : "open"}</span>
                 <p className="mt-1">{q.description}</p>
               </li>
             ))}
@@ -99,7 +119,10 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
           <ul className="mt-2 space-y-2">
             {recent.map((j, i) => (
               <li key={i} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
-                <b>{j.area}</b> <span className="text-sm opacity-60">· {j.kind} · {j.doneOn?.slice(0, 7)}</span>
+                <b>{j.area}</b>{" "}
+                <span className="text-sm opacity-60">
+                  · {j.kind} · {j.doneOn?.slice(0, 7)}
+                </span>
                 <p className="mt-1">{j.description}</p>
                 {j.company && <p className="text-sm opacity-75">{j.company}</p>}
               </li>

@@ -9,7 +9,14 @@ export interface SearchEntry {
   text: string; // lowercased text to match against
 }
 
-const SECTION_PATH: Record<Section, string> = { electrical: "electrical", paints: "paint", quirks: "", jobs: "", shutoffs: "", appliances: "appliances" };
+const SECTION_PATH: Record<Section, string> = {
+  electrical: "electrical",
+  paints: "paint",
+  quirks: "",
+  jobs: "",
+  shutoffs: "",
+  appliances: "appliances",
+};
 
 /** Common words people type that differ from how things are recorded. */
 const ALIASES: Record<string, string[]> = {
@@ -40,9 +47,21 @@ export function buildIndex(h: Home): SearchEntry[] {
     text: `${title} ${detail} ${extra}`.toLowerCase(),
   });
   return [
-    ...h.shutoffs.map((s) => e("shutoffs", `${s.kind[0].toUpperCase()}${s.kind.slice(1)} shutoff`, s.location ?? "Not filled in yet", "emergency shut off valve main")),
+    ...h.shutoffs.map((s) =>
+      e(
+        "shutoffs",
+        `${s.kind[0].toUpperCase()}${s.kind.slice(1)} shutoff`,
+        s.location ?? "Not filled in yet",
+        "emergency shut off valve main",
+      ),
+    ),
     ...h.breakers.flatMap((b) => [
-      e("electrical", `Breaker ${b.position}: ${b.label ?? ""}`, `${b.amps ? `${b.amps} amps · ` : ""}${b.items.map((i) => i.description).join(", ") || "no items listed"}`, "breaker circuit panel"),
+      e(
+        "electrical",
+        `Breaker ${b.position}: ${b.label ?? ""}`,
+        `${b.amps ? `${b.amps} amps · ` : ""}${b.items.map((i) => i.description).join(", ") || "no items listed"}`,
+        "breaker circuit panel",
+      ),
       ...b.items.map((i) =>
         e(
           "electrical",
@@ -53,13 +72,37 @@ export function buildIndex(h: Home): SearchEntry[] {
       ),
     ]),
     ...h.paints.map((p) =>
-      e("paints", `${p.room} ${p.surface?.toLowerCase() ?? "paint"}: ${p.colorName ?? ""}`, [p.brand, p.colorCode, p.sheen].filter(Boolean).join(" · "), `paint color ${p.leftoverLocation ?? ""}`),
+      e(
+        "paints",
+        `${p.room} ${p.surface?.toLowerCase() ?? "paint"}: ${p.colorName ?? ""}`,
+        [p.brand, p.colorCode, p.sheen].filter(Boolean).join(" · "),
+        `paint color ${p.leftoverLocation ?? ""}`,
+      ),
     ),
-    ...h.quirks.map((q) => e("quirks", `${q.area}: ${q.status === "fixed" ? "fixed" : q.status === "watching" ? "watching" : "open issue"}`, q.description, "quirk issue problem")),
+    ...h.quirks.map((q) =>
+      e(
+        "quirks",
+        `${q.area}: ${q.status === "fixed" ? "fixed" : q.status === "watching" ? "watching" : "open issue"}`,
+        q.description,
+        "quirk issue problem",
+      ),
+    ),
     ...(h.appliances ?? []).map((a) =>
-      e("appliances", a.name, [a.brand, a.model, a.room].filter(Boolean).join(" · "), `appliance warranty ${a.installer ?? ""}`),
+      e(
+        "appliances",
+        a.name,
+        [a.brand, a.model, a.room].filter(Boolean).join(" · "),
+        `appliance warranty ${a.installer ?? ""}`,
+      ),
     ),
-    ...h.jobs.map((j) => e("jobs", `${j.area ?? ""} ${j.kind}${j.doneOn ? `, ${j.doneOn.slice(0, 4)}` : ""}`, `${j.description}${j.company ? ` · ${j.company}` : ""}`, "repair renovation work contractor company")),
+    ...h.jobs.map((j) =>
+      e(
+        "jobs",
+        `${j.area ?? ""} ${j.kind}${j.doneOn ? `, ${j.doneOn.slice(0, 4)}` : ""}`,
+        `${j.description}${j.company ? ` · ${j.company}` : ""}`,
+        "repair renovation work contractor company",
+      ),
+    ),
   ];
 }
 
