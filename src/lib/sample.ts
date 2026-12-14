@@ -366,3 +366,8 @@ export const SAMPLE_HOMES: Home[] = [
     accessLog: [],
   },
 ];
+
+// A typical panel door has 42 slots; fill out the sample panels so every slot shows, blank.
+export const PANEL_SLOTS = 42;
+for (const h of SAMPLE_HOMES)
+  for (let n = h.breakers.length + 1; n <= PANEL_SLOTS; n++) h.breakers.push({ position: n, items: [] });

@@ -41,7 +41,7 @@ export default function SetupWizard() {
   const [panel, setPanel] = useState({
     brand: "",
     amps: "200",
-    count: "20",
+    count: "42",
     where: "",
   });
   const [paint, setPaint] = useState({

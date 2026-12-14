@@ -282,7 +282,7 @@ const homes=[
 const T1=[/\b(alarm|security)\s+(code|pin)\b/i,/\b(wi-?fi|wireless|network)\b.{0,20}\b(password|pass|key)\b/i,/\bpassword\b|\bpasscode\b/i,/\b(lock|door|gate|garage|keypad)\s*(code|combo|combination|pin)\b/i,/\b(code|pin)\s*(is|:|=)\s*\S+/i,/\b(camera|sensor)s?\b.{0,30}\b(is|are|located|mounted|hidden|behind|above|in)\b/i,/\bsafe\b.{0,20}\b(is|located|hidden|behind|under|in)\b/i,/(?:\d[ -]?){13,19}/];
 const tier1={test:t=>T1.some(r=>r.test(t))};
 // Sample panels start blank, showing only the breaker numbers; the owner labels them.
-homes.forEach(h=>h.breakers.forEach(b=>{b.l='';b.a='';b.d=false}));
+homes.forEach(h=>{h.breakers.forEach(b=>{b.l='';b.a='';b.d=false});for(let n=h.breakers.length+1;n<=42;n++)h.breakers.push({n,a:'',l:'',d:false,it:[]})});
 const S={h:homes[0],brk:null,qf:'all',q:'',shut:null,room:null};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -551,7 +551,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 document.addEventListener('change',async e=>{if(e.target.id==='csvfile'&&e.target.files[0]){const t=await e.target.files[0].text();S.csv=t;S.csvRows=parseCsv(t);$('#csvtext').value=t;$('#csvout').innerHTML=S.csvRows.length?csvPreview():'<p class="mute">No rows found.</p>'}});
 // ---------- guided setup ----------
 const ROOMS=['Kitchen','Living room','Dining room','Primary bedroom','Bedroom 2','Bedroom 3','Bathroom','Half bath','Laundry','Basement','Garage','Attic','Office','Exterior'];
-const SU={step:0,name:'',rooms:new Set(['Kitchen','Living room','Primary bedroom','Bathroom']),extra:'',shut:{'Water main':{},Gas:{},Power:{}},panel:{brand:'',amps:'200',count:'20'},paint:{room:'',surface:'Walls',br:'',nm:'',code:'',sh:'Eggshell',hex:'#d9d4c7'}};
+const SU={step:0,name:'',rooms:new Set(['Kitchen','Living room','Primary bedroom','Bathroom']),extra:'',shut:{'Water main':{},Gas:{},Power:{}},panel:{brand:'',amps:'200',count:'42'},paint:{room:'',surface:'Walls',br:'',nm:'',code:'',sh:'Eggshell',hex:'#d9d4c7'}};
 const STEPS=['Name','Rooms','Shutoffs','Panel','Paint','Done'];
 function shotInput(id,label,src){return `${src?`<img class="thumb" src="${src}" alt="">`:''}<label class="shotbtn"><input type="file" accept="image/*" capture="environment" data-shot="${id}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${src?'Retake photo':label}</label>`}
 R.setup=function(){const st=SU.step;const bar=`<div class="steps" aria-label="Step ${st+1} of ${STEPS.length}">${STEPS.map((x,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div><p class="mute" style="margin:0 0 6px;font-size:14px">Step ${st+1} of ${STEPS.length} · about 5 minutes total</p>`;
