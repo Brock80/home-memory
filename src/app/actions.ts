@@ -1,9 +1,21 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { DEMO_USER, getHomeForEdit, saveNewHome } from "@/lib/data";
+import { DEMO_USER, getHomeForEdit, saveNewHome, searchMyHomes } from "@/lib/data";
+import type { AddressMatch } from "@/lib/address";
 import type { CircuitItem, Job, PhotoKind, Quirk, Shutoff } from "@/lib/home";
-import { addAppliance, addCircuitItem, addJob, addPaint, addPhoto, addQuirk, createHome, markDone, NotAllowedError, type NewHome } from "@/lib/mutations";
+import {
+  addAppliance,
+  addCircuitItem,
+  addJob,
+  addPaint,
+  addPhoto,
+  addQuirk,
+  createHome,
+  markDone,
+  NotAllowedError,
+  type NewHome,
+} from "@/lib/mutations";
 import { rowsToAppliances } from "@/lib/csv";
 import { Tier1Error } from "@/lib/tiers";
 
@@ -81,7 +93,13 @@ export async function quickAdd(homeId: string, kind: string, f: FormData): Promi
     } else if (kind === "photo") {
       const what = str(f, "what") ?? "other";
       const [pk, shutoff] = what.split(":") as [PhotoKind, Shutoff["kind"] | undefined];
-      addPhoto(h, user, { kind: pk, shutoff, room: str(f, "room"), note: str(f, "note"), src: str(f, "src") ?? "" });
+      addPhoto(h, user, {
+        kind: pk,
+        shutoff,
+        room: str(f, "room"),
+        note: str(f, "note"),
+        src: str(f, "src") ?? "",
+      });
     } else return { ok: false, error: "Unknown item." };
     refresh();
     return { ok: true };
@@ -129,4 +147,8 @@ export async function importAppliancesAction(homeId: string, csv: string): Promi
   } catch (e) {
     return fail(e);
   }
+}
+
+export async function findMyHomeAction(query: string): Promise<AddressMatch[]> {
+  return searchMyHomes(DEMO_USER, String(query ?? ""));
 }

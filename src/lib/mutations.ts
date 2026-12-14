@@ -6,7 +6,9 @@ import { DEFAULT_TASKS } from "./upkeep";
 export class NotAllowedError extends Error {}
 
 function assertCanEdit(h: Home, userId: string, now = new Date()) {
-  const ok = h.members.some((m) => m.userId === userId && m.canEdit && !m.revokedAt && (!m.expiresAt || m.expiresAt > now));
+  const ok = h.members.some(
+    (m) => m.userId === userId && m.canEdit && !m.revokedAt && (!m.expiresAt || m.expiresAt > now),
+  );
   if (!ok) throw new NotAllowedError("You can't edit this home.");
 }
 
@@ -36,7 +38,8 @@ export function addJob(h: Home, userId: string, j: Job) {
   assertCanEdit(h, userId);
   clean(j);
   req(j.description, "What was done");
-  if (j.costCents !== undefined && (!Number.isFinite(j.costCents) || j.costCents < 0)) throw new Error("Cost must be zero or more.");
+  if (j.costCents !== undefined && (!Number.isFinite(j.costCents) || j.costCents < 0))
+    throw new Error("Cost must be zero or more.");
   h.jobs.push({ ...j });
   h.jobs.sort((a, b) => (b.doneOn ?? "").localeCompare(a.doneOn ?? ""));
 }
@@ -63,12 +66,28 @@ export function addCircuitItem(h: Home, userId: string, breaker: number, item: C
  * Server side we still refuse anything that isn't a plain JPEG or PNG data URL.
  * TODO: move to Supabase Storage; data URLs are for the prototype only.
  */
-export function addPhoto(h: Home, userId: string, p: { kind: PhotoKind; shutoff?: Shutoff["kind"]; room?: string; note?: string; src: string }): Photo {
+export function addPhoto(
+  h: Home,
+  userId: string,
+  p: {
+    kind: PhotoKind;
+    shutoff?: Shutoff["kind"];
+    room?: string;
+    note?: string;
+    src: string;
+  },
+): Photo {
   assertCanEdit(h, userId);
   clean({ room: p.room, note: p.note });
   if (!/^data:image\/(jpeg|png);base64,/.test(p.src)) throw new Error("Unsupported image.");
   if (p.src.length > 3_000_000) throw new Error("Photo is too large.");
-  const photo: Photo = { id: id(), kind: p.kind, room: p.room, note: p.note, src: p.src };
+  const photo: Photo = {
+    id: id(),
+    kind: p.kind,
+    room: p.room,
+    note: p.note,
+    src: p.src,
+  };
   (h.photos ??= []).push(photo);
   if (p.kind === "shutoff" && p.shutoff) {
     const s = h.shutoffs.find((x) => x.kind === p.shutoff);
@@ -85,8 +104,13 @@ export function addAppliance(h: Home, userId: string, a: Appliance) {
   assertCanEdit(h, userId);
   clean(a);
   req(a.name, "What it is");
-  for (const k of ["installedOn", "warrantyEnds", "lastServiced"] as const) if (a[k] && !YM.test(a[k]!)) throw new Error("Dates must be a month, like 2024-05.");
-  if (a.serviceEveryMonths !== undefined && (!Number.isInteger(a.serviceEveryMonths) || a.serviceEveryMonths < 0 || a.serviceEveryMonths > 120)) throw new Error("Service interval must be 0 to 120 months.");
+  for (const k of ["installedOn", "warrantyEnds", "lastServiced"] as const)
+    if (a[k] && !YM.test(a[k]!)) throw new Error("Dates must be a month, like 2024-05.");
+  if (
+    a.serviceEveryMonths !== undefined &&
+    (!Number.isInteger(a.serviceEveryMonths) || a.serviceEveryMonths < 0 || a.serviceEveryMonths > 120)
+  )
+    throw new Error("Service interval must be 0 to 120 months.");
   (h.appliances ??= []).push({ ...a });
 }
 
@@ -107,15 +131,23 @@ export function markDone(h: Home, userId: string, kind: "task" | "service", inde
 
 export interface NewHome {
   nickname: string;
+  /** Kept apart from the home's content and searchable only by its members. */
+  address?: { line1: string; city?: string };
   rooms: string[];
   shutoffs: { kind: Shutoff["kind"]; location?: string }[];
-  panel?: { brand?: string; mainAmps?: number; location?: string; breakerCount?: number };
+  panel?: {
+    brand?: string;
+    mainAmps?: number;
+    location?: string;
+    breakerCount?: number;
+  };
   paint?: Omit<Paint, "room"> & { room: string };
 }
 
 /** Creates a home from the guided setup. The creator becomes its owner. */
 export function createHome(userId: string, input: NewHome, newId: string = id()): Home {
   clean({ nickname: input.nickname });
+  if (input.address) clean(input.address);
   input.rooms.forEach((r) => assertCleanNote(r));
   input.shutoffs.forEach((s) => clean(s));
   if (input.panel) clean(input.panel);
@@ -125,13 +157,31 @@ export function createHome(userId: string, input: NewHome, newId: string = id())
   const h: Home = {
     id: newId,
     nickname: input.nickname.trim() || "My home",
+    address: input.address?.line1.trim()
+      ? {
+          line1: input.address.line1.trim(),
+          city: input.address.city?.trim() ?? "",
+        }
+      : undefined,
     rooms,
-    panel: input.panel ? { brand: input.panel.brand, mainAmps: input.panel.mainAmps, location: input.panel.location } : undefined,
-    breakers: Array.from({ length: count }, (_, i) => ({ position: i + 1, items: [] })),
+    panel: input.panel
+      ? {
+          brand: input.panel.brand,
+          mainAmps: input.panel.mainAmps,
+          location: input.panel.location,
+        }
+      : undefined,
+    breakers: Array.from({ length: count }, (_, i) => ({
+      position: i + 1,
+      items: [],
+    })),
     quirks: [],
     jobs: [],
     paints: [],
-    shutoffs: input.shutoffs.map((s) => ({ kind: s.kind, location: s.location?.trim() || undefined })),
+    shutoffs: input.shutoffs.map((s) => ({
+      kind: s.kind,
+      location: s.location?.trim() || undefined,
+    })),
     interiorPhotoIds: [],
     photos: [],
     appliances: [],

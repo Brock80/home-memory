@@ -34,12 +34,8 @@ export default function SetupWizard() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
-  const [rooms, setRooms] = useState<string[]>([
-    "Kitchen",
-    "Living room",
-    "Primary bedroom",
-    "Bathroom",
-  ]);
+  const [addr, setAddr] = useState({ line1: "", city: "" });
+  const [rooms, setRooms] = useState<string[]>(["Kitchen", "Living room", "Primary bedroom", "Bathroom"]);
   const [extra, setExtra] = useState("");
   const [shut, setShut] = useState<Record<string, string>>({});
   const [panel, setPanel] = useState({
@@ -60,8 +56,7 @@ export default function SetupWizard() {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
-  const toggle = (r: string) =>
-    setRooms((rs) => (rs.includes(r) ? rs.filter((x) => x !== r) : [...rs, r]));
+  const toggle = (r: string) => setRooms((rs) => (rs.includes(r) ? rs.filter((x) => x !== r) : [...rs, r]));
   const next = () => {
     if (step === 1 && !rooms.length) return setError("Pick at least one room.");
     setError("");
@@ -73,6 +68,7 @@ export default function SetupWizard() {
     start(async () => {
       const r = await createHomeAction({
         nickname: name,
+        address: addr.line1.trim() ? addr : undefined,
         rooms,
         shutoffs: SHUT.map(([k]) => ({ kind: k, location: shut[k] })),
         panel: {
@@ -81,9 +77,7 @@ export default function SetupWizard() {
           location: panel.where || undefined,
           breakerCount: Number(panel.count),
         },
-        paint: paint.brand
-          ? { ...paint, room: paint.room || rooms[0] }
-          : undefined,
+        paint: paint.brand ? { ...paint, room: paint.room || rooms[0] } : undefined,
       });
       if (r.ok) router.push(`/homes/${r.id}`);
       else setError(r.error);
@@ -107,9 +101,7 @@ export default function SetupWizard() {
         {step === 0 && (
           <>
             <h1 className="text-3xl font-bold">Let&apos;s set up your home</h1>
-            <p className="opacity-70">
-              Five quick steps. You can skip anything and come back later.
-            </p>
+            <p className="opacity-70">Five quick steps. You can skip anything and come back later.</p>
             <Field label="What do you call your home?">
               <input
                 value={name}
@@ -118,9 +110,29 @@ export default function SetupWizard() {
                 placeholder="For example: Maple Street house"
               />
             </Field>
+            <Field label="Street address (optional)">
+              <input
+                value={addr.line1}
+                onChange={(e) => setAddr((a) => ({ ...a, line1: e.target.value }))}
+                className={inputCls}
+                autoComplete="address-line1"
+                placeholder="So you can find it again later"
+              />
+            </Field>
+            <Field label="City (optional)">
+              <input
+                value={addr.city}
+                onChange={(e) => setAddr((a) => ({ ...a, city: e.target.value }))}
+                className={inputCls}
+                autoComplete="address-level2"
+              />
+            </Field>
             <p className="text-sm opacity-70">
-              We never ask for alarm codes, Wi-Fi passwords, lock codes or
-              camera locations, and you shouldn&apos;t enter them anywhere.
+              Your address is kept apart from your home&apos;s details and is never searchable by anyone else.
+            </p>
+            <p className="text-sm opacity-70">
+              We never ask for alarm codes, Wi-Fi passwords, lock codes or camera locations, and you shouldn&apos;t
+              enter them anywhere.
             </p>
           </>
         )}
@@ -143,8 +155,7 @@ export default function SetupWizard() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (extra.trim())
-                  setRooms((rs) => [...new Set([...rs, extra.trim()])]);
+                if (extra.trim()) setRooms((rs) => [...new Set([...rs, extra.trim()])]);
                 setExtra("");
               }}
               className="flex gap-2"
@@ -156,9 +167,7 @@ export default function SetupWizard() {
                 placeholder="Another room: sunroom, workshop…"
                 aria-label="Another room"
               />
-              <button className="min-h-11 rounded-xl border border-slate-300 px-4 dark:border-slate-600">
-                Add
-              </button>
+              <button className="min-h-11 rounded-xl border border-slate-300 px-4 dark:border-slate-600">Add</button>
             </form>
           </>
         )}
@@ -166,20 +175,14 @@ export default function SetupWizard() {
           <>
             <h1 className="text-3xl font-bold">Where are your shutoffs?</h1>
             <p className="opacity-70">
-              The page a house sitter needs in an emergency. Add photos
-              afterwards with the + button.
+              The page a house sitter needs in an emergency. Add photos afterwards with the + button.
             </p>
             {SHUT.map(([k, label, hint]) => (
-              <Field
-                key={k}
-                label={`${label}: where is it, and how do you turn it?`}
-              >
+              <Field key={k} label={`${label}: where is it, and how do you turn it?`}>
                 <textarea
                   rows={2}
                   value={shut[k] ?? ""}
-                  onChange={(e) =>
-                    setShut((s) => ({ ...s, [k]: e.target.value }))
-                  }
+                  onChange={(e) => setShut((s) => ({ ...s, [k]: e.target.value }))}
                   className={`${inputCls} py-2`}
                   placeholder={hint}
                 />
@@ -190,10 +193,7 @@ export default function SetupWizard() {
         {step === 3 && (
           <>
             <h1 className="text-3xl font-bold">Your electrical panel</h1>
-            <p className="opacity-70">
-              You can map outlets and lights to breakers any time with the +
-              button.
-            </p>
+            <p className="opacity-70">You can map outlets and lights to breakers any time with the + button.</p>
             <Field label="Brand (on the panel door)">
               <input
                 value={panel.brand}
@@ -222,9 +222,7 @@ export default function SetupWizard() {
                   min={1}
                   max={60}
                   value={panel.count}
-                  onChange={(e) =>
-                    setPanel({ ...panel, count: e.target.value })
-                  }
+                  onChange={(e) => setPanel({ ...panel, count: e.target.value })}
                   className={inputCls}
                 />
               </Field>
@@ -242,10 +240,7 @@ export default function SetupWizard() {
         {step === 4 && (
           <>
             <h1 className="text-3xl font-bold">Add one paint color</h1>
-            <p className="opacity-70">
-              Grab any leftover can. The label has the brand, name and code.
-              Optional.
-            </p>
+            <p className="opacity-70">Grab any leftover can. The label has the brand, name and code. Optional.</p>
             <Two>
               <Field label="Room">
                 <select
@@ -261,9 +256,7 @@ export default function SetupWizard() {
               <Field label="Surface">
                 <select
                   value={paint.surface}
-                  onChange={(e) =>
-                    setPaint({ ...paint, surface: e.target.value })
-                  }
+                  onChange={(e) => setPaint({ ...paint, surface: e.target.value })}
                   className={inputCls}
                 >
                   {SURFACES.map((s) => (
@@ -277,18 +270,14 @@ export default function SetupWizard() {
                 <input
                   list="setup-brands"
                   value={paint.brand}
-                  onChange={(e) =>
-                    setPaint({ ...paint, brand: e.target.value })
-                  }
+                  onChange={(e) => setPaint({ ...paint, brand: e.target.value })}
                   className={inputCls}
                 />
               </Field>
               <Field label="Color name">
                 <input
                   value={paint.colorName}
-                  onChange={(e) =>
-                    setPaint({ ...paint, colorName: e.target.value })
-                  }
+                  onChange={(e) => setPaint({ ...paint, colorName: e.target.value })}
                   className={inputCls}
                 />
               </Field>
@@ -297,9 +286,7 @@ export default function SetupWizard() {
               <Field label="Color code">
                 <input
                   value={paint.colorCode}
-                  onChange={(e) =>
-                    setPaint({ ...paint, colorCode: e.target.value })
-                  }
+                  onChange={(e) => setPaint({ ...paint, colorCode: e.target.value })}
                   className={inputCls}
                   placeholder="SW 7029"
                 />
@@ -307,9 +294,7 @@ export default function SetupWizard() {
               <Field label="Sheen">
                 <select
                   value={paint.sheen}
-                  onChange={(e) =>
-                    setPaint({ ...paint, sheen: e.target.value })
-                  }
+                  onChange={(e) => setPaint({ ...paint, sheen: e.target.value })}
                   className={inputCls}
                 >
                   {SHEENS.map((s) => (
@@ -337,31 +322,18 @@ export default function SetupWizard() {
           <>
             <h1 className="text-3xl font-bold">You&apos;re set up</h1>
             <p className="opacity-70">
-              Here&apos;s what goes into your home record. Add the rest any time
-              with the + button.
+              Here&apos;s what goes into your home record. Add the rest any time with the + button.
             </p>
             <ul className="grid gap-2">
               {[
                 ["Name", name.trim() || "My home"],
                 ["Rooms", `${rooms.length} rooms`],
-                [
-                  "Shutoffs",
-                  `${SHUT.filter(([k]) => shut[k]?.trim()).length} of 3 described`,
-                ],
-                [
-                  "Electrical panel",
-                  `${panel.count} breakers, ${panel.amps} amp main`,
-                ],
-                [
-                  "Paint",
-                  paint.brand ? `${paint.colorName || paint.brand}` : "Skipped",
-                ],
+                ["Shutoffs", `${SHUT.filter(([k]) => shut[k]?.trim()).length} of 3 described`],
+                ["Electrical panel", `${panel.count} breakers, ${panel.amps} amp main`],
+                ["Paint", paint.brand ? `${paint.colorName || paint.brand}` : "Skipped"],
               ].map(([a, b]) => (
                 <li key={a}>
-                  <span className="font-bold text-green-700 dark:text-green-400">
-                    ✓
-                  </span>{" "}
-                  <b>{a}:</b> {b}
+                  <span className="font-bold text-green-700 dark:text-green-400">✓</span> <b>{a}:</b> {b}
                 </li>
               ))}
             </ul>
@@ -370,10 +342,7 @@ export default function SetupWizard() {
       </div>
 
       {error && (
-        <p
-          role="alert"
-          className="mt-4 font-semibold text-red-700 dark:text-red-400"
-        >
+        <p role="alert" className="mt-4 font-semibold text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
@@ -407,10 +376,7 @@ export default function SetupWizard() {
             </button>
           )}
           {step < 5 ? (
-            <button
-              onClick={next}
-              className="min-h-12 rounded-xl bg-orange-500 px-6 font-semibold text-white"
-            >
+            <button onClick={next} className="min-h-12 rounded-xl bg-orange-500 px-6 font-semibold text-white">
               Next
             </button>
           ) : (
