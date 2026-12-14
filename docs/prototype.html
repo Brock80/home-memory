@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home memory prototype</title>
-<meta name="claude:search" content="A clickable prototype of a private home record website, filled with sample homes. Owners browse a breaker panel map, open house quirks, a repair and renovation history with contractors, paint colors by room, emergency shutoffs, sharing, and a transfer-at-sale preview. It looks like a home maintenance web app with a dark teal sidebar.">
+<meta name="claude:search" content="A clickable prototype of a private home record website, filled with sample homes. It tracks appliances and warranties, sends maintenance reminders, scores home health, answers plain-English questions and imports spreadsheets. A guided setup and a plus button add rooms, shutoff photos, paint, repairs and outlets. Owners search the house, tap water, gas or power shutoffs, find a breaker by room, open house quirks, a repair and renovation history with contractors, paint colors by room, emergency shutoffs, sharing, and a transfer-at-sale preview. It looks like a home maintenance web app with a dark teal sidebar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -32,6 +32,7 @@ nav.side a.on{background:var(--acc);color:var(--accInk);opacity:1;font-weight:60
 nav.side .grp{font-size:13px;opacity:.6;padding:14px 12px 4px}
 .badge{margin-left:auto;background:rgba(255,255,255,.18);border-radius:20px;padding:0 8px;font-size:13px}
 nav.side a.on .badge{background:rgba(0,0,0,.18)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .sample{margin-top:auto;font-size:13px;opacity:.7;padding:16px 12px 0}
 main{padding:24px max(4vw,16px) 56px;max-width:1240px;width:100%}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
@@ -88,10 +89,74 @@ form.add input,form.add select,form.add textarea{width:100%;padding:10px 12px;bo
 .tick{color:var(--ok);font-weight:700}.cross{color:var(--bad);font-weight:700}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 .mob{display:none}
-@media(max-width:860px){.app{grid-template-columns:1fr}nav.side{flex-direction:row;overflow-x:auto;padding:10px;gap:4px;position:sticky;top:0;z-index:2}
-nav.side .grp,.sample,.brand span{display:none}.brand{padding:4px 8px}nav.side a{flex:none;white-space:nowrap}
-.elec,.split{grid-template-columns:1fr}}
+@media(max-width:860px){.elec,.split{grid-template-columns:1fr}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.shut{grid-template-columns:84px minmax(0,1fr)}}
+
+.search{position:relative}.search input{width:100%;height:56px;border:2px solid var(--line);border-radius:16px;padding:0 16px 0 48px;font-size:18px;background:var(--bg)}
+.search input:focus{border-color:var(--acc);outline:none}.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);opacity:.5}
+.pin{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0}
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding:2px}.hscroll>*{flex:none}
+.res{list-style:none;margin:10px 0 0;padding:0;border:1px solid var(--line);border-radius:16px;max-height:60vh;overflow:auto}
+.res li{border-top:1px solid var(--line)}.res li:first-child{border:0}.res a{display:block;padding:12px 16px;color:inherit;text-decoration:none}.res a:hover{background:var(--panel)}
+.res small{color:var(--acc);font-weight:700;font-size:12px;display:block}.res span{display:block;font-size:14px;color:var(--mute)}
+.shutbox{background:light-dark(#fdecec,#3a1414);border-radius:16px;padding:16px}.shutbox h2{color:light-dark(#9b1c1c,#ff9a9a);font-size:18px}
+.sbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.sbtn button{min-height:64px;border:0;border-radius:12px;background:var(--bg);color:light-dark(#9b1c1c,#ff9a9a);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sbtn button.on{background:#b91c1c;color:#fff}
+.sdet{margin-top:10px;background:var(--bg);border-radius:12px;padding:14px;font-size:18px}
+.tile{display:block;color:inherit;text-decoration:none}.tile:hover{outline:2px solid var(--line)}
+.dots{display:flex;gap:4px;margin-top:8px}.dots i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.1)}
+.items{list-style:none;margin:12px 0 0;padding:0;background:var(--bg);border-radius:12px}.items li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line)}.items li:first-child{border:0}
+.items small{display:block;color:var(--mute);font-size:13px}
+.bb{min-height:44px;border:0;border-radius:10px;padding:0 12px;background:var(--panel);font-weight:700;font-size:14px;flex:none}.bb.on{background:var(--acc);color:#fff}
+.warn-i{color:light-dark(#b45309,#fbbf24);display:inline-flex;vertical-align:-3px;margin-left:4px}
+.term{background:none;border:0;padding:0;text-decoration:underline dotted;text-underline-offset:4px;font:inherit;color:inherit;position:relative}
+.tip{position:absolute;left:0;top:100%;z-index:5;margin-top:4px;width:250px;background:#111827;color:#fff;border-radius:8px;padding:10px;font-size:14px;line-height:1.35;text-align:left;font-weight:400}
+.pcard{background:var(--panel);border-radius:16px;overflow:hidden}.pcard .strip{display:flex;height:64px}.pcard .strip i{flex:1}
+.pcard h2{padding:12px 16px 0;font-size:18px}.pcard ul{list-style:none;margin:0;padding:0 16px 8px}.pcard li{border-top:1px solid var(--line);padding:8px 0}.pcard li:first-of-type{border:0}
+.pcard summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none;min-height:44px}.pcard summary::-webkit-details-marker{display:none}
+.pcard .dot{width:32px;height:32px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.1)}.pcard .more{margin:4px 0 0 44px;font-size:14px;color:var(--mute)}
+.pcard summary::after{content:"›";font-size:22px;opacity:.5;margin-left:auto}.pcard details[open] summary::after{transform:rotate(90deg)}
+.tabs{display:none}
+@media(max-width:860px){nav.side{display:none}.app{grid-template-columns:1fr}main{padding-bottom:96px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);text-decoration:none}.tabs a.on{color:var(--acc)}}
+
+.fab{position:fixed;right:20px;bottom:24px;z-index:6;width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:34px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media(max-width:860px){.fab{bottom:84px}}
+.ov{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:861px){.ov{align-items:center}.sheet{border-radius:20px}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opts button{min-height:84px;border:0;border-radius:14px;background:var(--panel);font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}
+.opts button span{font-size:13px;font-weight:400;color:var(--mute)}
+.f{display:grid;gap:10px;margin-top:12px}.f label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.f input,.f select,.f textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400;min-height:44px}
+.f input[type=color]{padding:2px;height:48px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.shotbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;font-weight:600}
+.shotbtn input{position:absolute;opacity:0;width:1px;height:1px}
+.thumb{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:block}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;z-index:9;background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600}
+.steps{display:flex;gap:6px;margin:6px 0 18px}.steps i{flex:1;height:8px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--acc)}
+.setup{max-width:640px}.setup h1{font-size:clamp(28px,4vw,40px)}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.homesel{width:100%;margin:0 0 10px;padding:10px;border-radius:10px;border:0;background:var(--side2);color:var(--sideInk);min-height:44px}
+.ghostsel{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.done li{padding:6px 0}
+
+.tbadge{position:absolute;top:6px;left:calc(50% + 6px);background:#dc2626;color:#fff;border-radius:10px;font-size:11px;padding:0 6px;line-height:18px}
+.health{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font:700 32px Outfit,sans-serif}
+.ring span{background:var(--panel);width:76px;height:76px;border-radius:50%;display:grid;place-items:center}
+.mini{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.rem{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.tag{display:inline-block;border-radius:20px;padding:1px 10px;font-size:13px;font-weight:600}
+.tag.bad{background:light-dark(#fde2e2,#4a1414);color:light-dark(#991b1b,#ffb4b4)}.tag.soon{background:light-dark(#fff1d6,#4a3510);color:light-dark(#8a4b00,#ffd79a)}.tag.ok{background:light-dark(#dcf3e6,#123d27);color:light-dark(#11633b,#9fe9c2)}
+.answer{background:light-dark(#e8f4f3,#12302e);border-radius:16px;padding:14px 16px;margin-top:10px}.answer small{color:var(--side);font-weight:700;font-size:12px;display:block}
+:root[data-theme=dark] .answer small,.answer small{color:light-dark(#0f4c4a,#7fd6cf)}
+.hero{background:var(--side);color:#fff;border-radius:20px;padding:clamp(24px,5vw,56px)}.hero h1{font-size:clamp(34px,5vw,52px);max-width:16ch}.hero p{font-size:18px;max-width:52ch;opacity:.9}
+.price{border:2px solid var(--acc);border-radius:20px;padding:24px;max-width:420px}
 @media(prefers-reduced-motion:no-preference){.brk,.chip{transition:background .15s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -103,6 +168,9 @@ nav.side .grp,.sample,.brand span{display:none}.brand{padding:4px 8px}nav.side a
 </nav>
 <main id="main"></main>
 </div>
+<nav class="tabs" id="tabs"></nav>
+<button class="fab" id="fab" aria-label="Add something">+</button>
+<div id="sheet"></div>
 <script>
 {
 const homes=[
@@ -152,6 +220,14 @@ const homes=[
   {k:'Gas',where:'Outside, east side by the meter. Needs a wrench; turn the valve a quarter turn. Let the gas company turn it back on.'},
   {k:'Power',where:'Basement panel behind the furnace. The large top breaker (200A main) cuts the whole house.'},
  ],
+ app:[
+  {nm:'Water heater',br:'Rheem',model:'XG50T06EC36U1',room:'Basement',inst:'2019-06',wEnd:'2025-06',by:'Delta Flow Plumbing',ph:'555-0142',every:12,last:'2025-10'},
+  {nm:'Furnace',br:'Carrier',model:'59SC5A080',room:'Basement',inst:'2017-10',wEnd:'2027-10',by:'Northside Heating & Air',ph:'555-0177',every:12,last:'2026-10'},
+  {nm:'Central air conditioner',br:'Carrier',model:'24ACC636A003',room:'Exterior',inst:'2017-10',wEnd:'2027-10',by:'Northside Heating & Air',ph:'555-0177',every:12,last:'2026-05'},
+  {nm:'Dishwasher',br:'Bosch',model:'SHPM65Z55N',room:'Kitchen',inst:'2023-04',wEnd:'2027-01',by:'Brightline Remodeling',ph:'555-0119',every:0,last:''},
+  {nm:'Refrigerator',br:'LG',model:'LRMVS3006S',room:'Kitchen',inst:'2023-04',wEnd:'2024-04',by:'Appliance store delivery',ph:'',every:0,last:''},
+  {nm:'Garage door opener',br:'Chamberlain',model:'B6765',room:'Garage',inst:'2021-09',wEnd:'2026-09',by:'Self-installed',ph:'',every:0,last:''}],
+ tasks:[{t:'Replace furnace filter',every:3,last:'2026-08'},{t:'Test smoke and CO detectors',every:6,last:'2026-07'},{t:'Clean gutters',every:6,last:'2026-10'},{t:'Clean dryer vent',every:12,last:'2026-02'}],
  share:[{who:'Jordan Park',role:'Co-owner',x:'No expiry',r:'Edit'},{who:'Brightline Remodeling',role:'Contractor',x:'Expires Jan 15, 2027',r:'Read: Electrical, Finishes'},{who:'House sitter',role:'Guest',x:'Expires Dec 28, 2026',r:'Read: Emergency only'}],
  log:[['Dec 12, 2026 7:41 PM','House sitter','Viewed Emergency shutoffs'],['Dec 9, 2026 10:02 AM','Brightline Remodeling','Viewed Electrical'],['Dec 2, 2026 6:15 PM','Jordan Park','Edited Paint: Bedroom 2'],['Nov 20, 2026 8:30 AM','You','Exported full record']]
 },
@@ -170,50 +246,85 @@ const homes=[
  work:[{d:'2026-01',k:'Repair',area:'Laundry',w:'Replaced water heater anode rod and flushed tank',co:'Delta Flow Plumbing',cost:310}],
  paint:[{room:'Living room',surf:'Walls',br:'Benjamin Moore',nm:'Pale Oak',code:'OC-20',sh:'Eggshell',hex:'#ddd5c7',buy:'Paint shop, 2025',left:'Laundry shelf, 1 gal'}],
  shut:[{k:'Water main',where:''},{k:'Gas',where:'No gas service'},{k:'Power',where:'Laundry closet panel, top main breaker.'}],
+ app:[{nm:'Water heater',br:'A. O. Smith',model:'ENT-50',room:'Laundry',inst:'2018-03',wEnd:'2024-03',by:'Delta Flow Plumbing',ph:'555-0142',every:12,last:'2026-01'}],
+ tasks:[{t:'Replace HVAC filter',every:3,last:'2026-10'},{t:'Test smoke and CO detectors',every:6,last:'2026-09'}],
  share:[],log:[['Dec 1, 2026 9:00 AM','You','Created home record']]
 }];
-const tier1=/\b(alarm|wi-?fi|wifi|password|passcode|pin|lock ?code|gate code|safe|camera)\b|\b\d{4,6}#?\b|\b(?:\d[ -]?){13,16}\b/i;
-const S={h:homes[0],brk:null,qf:'all'};
+const T1=[/\b(alarm|security)\s+(code|pin)\b/i,/\b(wi-?fi|wireless|network)\b.{0,20}\b(password|pass|key)\b/i,/\bpassword\b|\bpasscode\b/i,/\b(lock|door|gate|garage|keypad)\s*(code|combo|combination|pin)\b/i,/\b(code|pin)\s*(is|:|=)\s*\S+/i,/\b(camera|sensor)s?\b.{0,30}\b(is|are|located|mounted|hidden|behind|above|in)\b/i,/\bsafe\b.{0,20}\b(is|located|hidden|behind|under|in)\b/i,/(?:\d[ -]?){13,19}/];
+const tier1={test:t=>T1.some(r=>r.test(t))};
+const S={h:homes[0],brk:null,qf:'all',q:'',shut:null,room:null};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mo=d=>{const [y,m]=d.split('-');return new Date(+y,+m-1,1).toLocaleDateString(undefined,{month:'short',year:'numeric'})};
 const views=[
- ['overview','Overview'],['electrical','Electrical panel'],['quirks','Quirks & open issues'],['work','Repairs & renovations'],['paint','Paint colors'],['emergency','Emergency shutoffs'],
- ['g','Account'],['sharing','Sharing & access log'],['transfer','Transfer at sale'],['export','Export & delete']];
+ ['overview','Home'],['electrical','Electrical panel'],['quirks','Quirks & open issues'],['work','Repairs & renovations'],['paint','Paint colors'],['appliances','Appliances & warranties'],['reminders','Reminders'],['emergency','Emergency shutoffs'],
+ ['setup','Set up a home'],['g','Account'],['photos','Photos'],['import','Import a spreadsheet'],['welcome','Landing page'],['sharing','Sharing & access log'],['transfer','Transfer at sale'],['export','Export & delete']];
 function nav(cur){
- const h=S.h;const cnt={quirks:h.quirks.filter(q=>q.s!=='fixed').length,work:h.work.length,paint:h.paint.length,electrical:h.breakers.length};
- $('#nav').innerHTML=$('#nav').firstElementChild.outerHTML+views.map(([k,l])=>k==='g'?`<div class="grp">${l}</div>`:`<a href="#${k}" class="${k===cur?'on':''}">${l}${cnt[k]?`<span class="badge">${cnt[k]}</span>`:''}</a>`).join('')+'<div class="sample">Sample homes and data. Nothing here is real.</div>';
+ const h=S.h;const cnt={reminders:due(h).length,appliances:(h.app||[]).length,quirks:h.quirks.filter(q=>q.s!=='fixed').length,work:h.work.length,paint:h.paint.length,electrical:h.breakers.length};
+ $('#nav').innerHTML=$('#nav').firstElementChild.outerHTML+homeSel()+views.map(([k,l])=>k==='g'?`<div class="grp">${l}</div>`:`<a href="#${k}" class="${k===cur?'on':''}">${l}${cnt[k]?`<span class="badge">${cnt[k]}</span>`:''}</a>`).join('')+'<div class="sample">Sample homes and data. Nothing here is real.</div>';
 }
 function top(title,sub){
  return `<div class="top"><div><h1>${title}</h1><p class="sub">${sub}</p></div>
  <label class="row"><span class="mute" style="font-size:14px">Home</span><select id="home">${homes.map(x=>`<option value="${x.id}" ${x===S.h?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div>`;
 }
+const GLOSS={GFCI:'A safety outlet with Test and Reset buttons. It cuts power fast if it senses a shock risk. If outlets downstream stop working, press Reset on it.','240V':'A double-size circuit for big appliances like a dryer or range. It uses two breaker slots tied together.'};
+const terms=t=>esc(t).replace(/GFCI|240V/g,w=>`<button type="button" class="term" data-term="${w}">${w}</button>`);
+const ALIAS={fridge:['refrigerator','freezer'],stove:['range','oven'],oven:['range','stove'],plug:['outlet'],socket:['outlet'],water:['plumb','sink','tub','drain','water heater'],leak:['damp','drain','water'],plumber:['plumbing','delta flow'],paint:['walls','trim','sheen']};
+function index(h){
+ const e=(sec,href,title,detail,extra='')=>({sec,href,title,detail,text:`${title} ${detail} ${extra}`.toLowerCase()});
+ return [
+  ...h.shut.map(x=>e('Shutoff','#emergency',`${x.k==='Water main'?'Water':x.k} shutoff`,x.where||'Not filled in yet','emergency shut off valve main')),
+  ...h.breakers.flatMap(b=>[e('Electrical','#electrical',`Breaker ${b.n}: ${b.l}`,`${b.a?b.a+' amps · ':''}${b.it.map(i=>i[2]).join(', ')||'no items listed'}`,'breaker circuit panel'),
+   ...b.it.map(i=>e('Electrical','#electrical',i[2],`${i[0]} ${i[1].toLowerCase()} · Breaker ${b.n}${i[1]==='Outlet'&&!i[3]?' · ungrounded':''}`,b.l))]),
+  ...h.paint.map(p=>e('Paint','#paint',`${p.room} ${p.surf.toLowerCase()}: ${p.nm}`,`${p.br} · ${p.code} · ${p.sh}`,'paint color '+p.left)),
+  ...h.quirks.map(q=>e('Quirk','#quirks',`${q.area}: ${q.s==='fixed'?'fixed':q.s==='watch'?'watching':'open issue'}`,q.t,'quirk issue problem')),
+  ...(h.app||[]).map(a=>e('Appliance','#appliances',a.nm,`${a.br} ${a.model} · ${a.room} · ${wText(a)}`,`${a.by} warranty appliance installed`)),
+  ...h.work.map(w=>e('Work done','#work',`${w.area} ${w.k.toLowerCase()}, ${w.d.slice(0,4)}`,`${w.w} · ${w.co}`,'repair renovation contractor company'))];
+}
+function find(q){
+ const t=q.toLowerCase().split(/\s+/).filter(Boolean).map(w=>{const st=w.length>3?w.replace(/(es|s)$/,''):w;return [st,...(ALIAS[w]||ALIAS[st]||[])]});
+ if(!t.length)return [];
+ return index(S.h).map(en=>{let sc=0;const ti=en.title.toLowerCase();for(const al of t){const k=al.findIndex(a=>en.text.includes(a));if(k<0)return null;sc+=(k===0?2:1)+(ti.includes(al[0])?2:0)+(ti.startsWith(al[0])?1:0)}return {en,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,20).map(x=>x.en);
+}
+function results(){
+ if(!S.q.trim())return `<div class="hscroll" style="margin-top:8px"><span class="mute" style="align-self:center;font-size:14px">Try</span>${['Water shutoff','When was the water heater serviced?','Dishwasher warranty?','Bedroom paint'].map(x=>`<button class="chip" data-try="${x}" style="min-height:44px">${x}</button>`).join('')}</div>`;
+ const r=find(S.q);const ans=isQ(S.q)?answer(S.q):null;
+ return `${ans?`<div class="answer" aria-live="polite"><small>Answer from your records</small>${esc(ans)}</div>`:''}${!r.length&&ans?'':`<ul class="res" aria-live="polite">${r.length?r.map(x=>`<li><a href="${x.href}"><small>${x.sec}</small><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></a></li>`).join(''):`<li style="padding:14px 16px" class="mute">Nothing found for “${esc(S.q)}”. Try a room, an appliance or a company name.</li>`}</ul>`}`;
+}
 const R={
 overview(){const h=S.h;
- const checks=[['Electrical panel mapped',h.breakers.some(b=>b.it.length)],['Emergency shutoffs',h.shut.every(s=>s.where)],['Paint colors',h.paint.length>=h.rooms.length/2],['Repair history',h.work.length>0],['Quirks noted',h.quirks.length>0],['Shutoff photos',false]];
- const done=checks.filter(c=>c[1]).length;
- const open=h.quirks.filter(q=>q.s==='open');
- return top(esc(h.name),`Built ${h.built} · ${h.rooms.length} rooms · ${h.panel.amps}A panel`)+
- `<div class="grid">
-  <div class="card"><div class="big">${done}/${checks.length}</div><p class="mute" style="margin:6px 0 10px">sections filled in</p><div class="bar"><i style="width:${done/checks.length*100}%"></i></div>
-   <ul style="list-style:none;padding:0;margin:14px 0 0">${checks.map(c=>`<li><span class="${c[1]?'tick':'cross'}">${c[1]?'✓':'○'}</span> ${c[0]}</li>`).join('')}</ul></div>
-  <div class="card"><h3>Open issues</h3>${open.length?open.map(q=>`<p><b>${esc(q.area)}.</b> ${esc(q.t)}</p>`).join(''):'<p class="mute">Nothing open.</p>'}<a href="#quirks">See all quirks</a></div>
-  <div class="card"><h3>Latest work</h3>${h.work.slice(0,3).map(w=>`<p><b>${mo(w.d)}</b> · ${esc(w.area)}<br>${esc(w.w)}<br><span class="mute">${esc(w.co)}</span></p>`).join('')}<a href="#work">Full history</a></div>
+ const open=h.quirks.filter(q=>q.s!=='fixed');
+ const icon={'Water main':'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',Gas:'M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3 0-5 1-8z',Power:'M13 2 4 14h7l-1 8 9-12h-7z'};
+ const cur=h.shut.find(x=>x.k===S.shut);
+ return `<div class="top"><div><h1>${esc(h.name)}</h1></div></div>${healthCard()}${progress()}
+ <div class="pin"><div class="search"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+ <input id="q" type="search" autocomplete="off" placeholder="Search: dishwasher, water shutoff, bedroom paint…" aria-label="Search this home" value="${esc(S.q)}"></div>
+ <div id="qr">${results()}</div></div>
+ <div class="shutbox" style="margin-top:18px"><h2>Shut off</h2><div class="sbtn">${h.shut.map(x=>`<button data-shut="${esc(x.k)}" class="${x.k===S.shut?'on':''}" aria-expanded="${x.k===S.shut}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${icon[x.k]||''}"/></svg>${x.k==='Water main'?'Water':esc(x.k)}</button>`).join('')}</div>
+ ${cur?`<div class="sdet">${cur.photo?`<img class="thumb" src="${cur.photo}" alt="Photo of the ${esc(cur.k)} shutoff" style="margin-bottom:10px">`:''}${cur.where?esc(cur.where):'<span class="cross">Not filled in yet</span>'}${cur.k==='Gas'?'<p class="err" style="margin:8px 0 0">Smell gas? Get everyone outside first, then call 911 and the gas company.</p>':''}</div>`:''}</div>
+ <div class="grid" style="margin-top:18px">
+  <a class="card tile" href="#electrical"><h2>Electrical panel</h2><p class="mute" style="margin:4px 0 0">${h.breakers.length} breakers · ${h.breakers.reduce((n,b)=>n+b.it.length,0)} outlets, lights and appliances</p></a>
+  <a class="card tile" href="#paint"><h2>Paint colors</h2><div class="dots">${h.paint.slice(0,8).map(p=>`<i style="background:${p.hex}"></i>`).join('')}</div><p class="mute" style="margin:4px 0 0">${h.paint.length} color${h.paint.length===1?'':'s'}</p></a>
  </div>
- <h2 style="margin:28px 0 12px">Rooms</h2>
- <div class="chips">${h.rooms.map(r=>`<span class="chip">${esc(r)} · ${h.paint.filter(p=>p.room===r).length} colors · ${h.breakers.flatMap(b=>b.it).filter(i=>i[0]===r).length} on circuits</span>`).join('')}</div>`;
+ ${open.length?`<h2 style="margin:26px 0 10px">Open issues</h2>${open.map(q=>`<div class="card" style="margin-bottom:10px"><b>${esc(q.area)}</b> <span class="mute" style="font-size:14px">· ${q.s==='watch'?'watching':'open'}</span><p style="margin:4px 0 0">${esc(q.t)}</p></div>`).join('')}`:''}
+ ${h.work.length?`<h2 style="margin:26px 0 10px">Recent work</h2>${h.work.slice(0,3).map(w=>`<div class="card" style="margin-bottom:10px"><b>${esc(w.area)}</b> <span class="mute" style="font-size:14px">· ${w.k.toLowerCase()} · ${mo(w.d)}</span><p style="margin:4px 0 0">${esc(w.w)}</p><span class="mute" style="font-size:14px">${esc(w.co)}</span></div>`).join('')}`:''}`;
 },
 electrical(){const h=S.h,b=S.brk;
  const sel=h.breakers.find(x=>x.n===b);
- const rooms=h.rooms.map(r=>{const its=h.breakers.flatMap(x=>x.it.map((i,j)=>({...{room:i[0],k:i[1],l:i[2],g:i[3]},n:x.n}))).filter(i=>i.room===r);
-  return its.length?`<div class="room"><h3>${esc(r)}</h3><div class="chips" style="margin-top:8px">${its.map(i=>`<button class="chip ${i.n===b?'on':''}" data-b="${i.n}">${esc(i.k)}: ${esc(i.l)} · #${i.n}${i.k==='Outlet'&&!i.g?' <span class="g">ungrounded</span>':''}</button>`).join('')}</div></div>`:''}).join('');
- return top('Electrical panel',`${esc(h.panel.brand)}, ${h.panel.amps}A main · ${esc(h.panel.where)}`)+
- `<div class="elec"><div><div class="panelbox"><div class="plabel"><span>${esc(h.panel.brand)}</span><span>Main ${h.panel.amps}A</span></div><div class="door">
- ${h.breakers.map(x=>`<button class="brk ${x.n===b?'on':''} ${b&&x.n!==b?'dim':''}" data-b="${x.n}" aria-pressed="${x.n===b}"><span class="sw"></span><span><b>${x.n}</b> ${esc(x.l)}<span class="amp">${x.a}A</span></span></button>`).join('')}
- </div></div><p class="mute" style="font-size:14px">Tap a breaker to see everything on it. Tap an outlet or light on the right to find its breaker.</p></div>
- <div class="card">${sel?`<div class="row" style="justify-content:space-between"><h2>Breaker ${sel.n} · ${sel.a}A</h2><button class="btn ghost" id="clr">Show all</button></div><p class="mute">${esc(sel.l)}</p>
-  ${sel.it.length?`<ul>${sel.it.map(i=>`<li><b>${esc(i[0])}</b>: ${esc(i[1])}, ${esc(i[2])}${i[1]==='Outlet'?(i[3]?' <span class="tick">grounded</span>':' <span class="cross">ungrounded</span>'):''}</li>`).join('')}</ul>`:'<p>Second half of a 240V double breaker.</p>'}`
-  :`<h2>By room</h2>${rooms}`}</div></div>`;
+ const all=h.breakers.flatMap(x=>x.it.map(i=>({room:i[0],k:i[1],l:i[2],g:i[3],n:x.n})));
+ const rooms=h.rooms.filter(r=>all.some(i=>i.room===r));
+ if(!rooms.includes(S.room))S.room=rooms[0];
+ const ung=all.filter(i=>i.k==='Outlet'&&!i.g).length;
+ const warn='<span class="warn-i" title="Ungrounded outlet"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 21h20L12 3zm-1 7h2v5h-2v-5zm0 7h2v2h-2v-2z"/></svg><span class="sr">Ungrounded outlet</span></span>';
+ return `<div class="top"><div><h1>Electrical panel</h1><p class="sub">${esc(h.panel.brand)}, ${h.panel.amps}A main · ${esc(h.panel.where)}</p></div></div>
+ ${ung?`<div class="card" style="background:light-dark(#fef3c7,#3b2a0a);margin-bottom:16px">${ung} outlets are ungrounded (marked with a warning sign). Use a surge protector for electronics there.</div>`:''}
+ <div class="elec"><div class="card"><h2>Which room?</h2><div class="hscroll" style="margin-top:8px">${rooms.map(r=>`<button class="chip ${r===S.room?'on':''}" data-room="${esc(r)}" style="min-height:44px">${esc(r)}</button>`).join('')}</div>
+ <ul class="items">${all.filter(i=>i.room===S.room).map(i=>`<li><span>${terms(i.l)}${i.k==='Outlet'&&!i.g?warn:''}<small>${esc(i.k)}</small></span><button class="bb ${i.n===b?'on':''}" data-b="${i.n}">Breaker ${i.n}</button></li>`).join('')}</ul></div>
+ <div>${h.panel.photo?`<img class="thumb" src="${h.panel.photo}" alt="Panel label photo" style="margin-bottom:12px">`:''}<div class="panelbox"><div class="plabel"><span>${esc(h.panel.brand)}</span><span>Main ${h.panel.amps}A</span></div><div class="door">
+ ${h.breakers.map(x=>`<button class="brk ${x.n===b?'on':''} ${b&&x.n!==b?'dim':''}" data-b="${x.n}" aria-pressed="${x.n===b}"><span class="sw"></span><span><b>${x.n}</b> ${esc(x.l)}</span></button>`).join('')}
+ </div></div>
+ <div id="bdet" style="margin-top:12px">${sel?`<div class="card" style="border:2px solid var(--acc);background:var(--bg)"><div class="row" style="justify-content:space-between"><h2>Breaker ${sel.n}${sel.a?` · ${sel.a} amps`:''}</h2><button class="btn ghost" id="clr">Close</button></div><p class="mute" style="margin:4px 0">${terms(sel.l)}</p>
+  ${sel.it.length?`<ul style="padding-left:18px;margin:6px 0 0">${sel.it.map(i=>`<li><b>${esc(i[0])}:</b> ${terms(i[2])}${i[1]==='Outlet'&&!i[3]?warn:''}</li>`).join('')}</ul>`:`<p>Nothing listed here. It's usually the second half of a ${terms('240V')} double breaker.</p>`}</div>`:'<p class="mute" style="font-size:14px">Tap a breaker to see what it runs.</p>'}</div></div></div>`;
 },
 quirks(){const h=S.h;const f=S.qf;const list=h.quirks.filter(q=>f==='all'||q.s===f);
  const lab={open:'Open',watch:'Watching',fixed:'Fixed'};
@@ -238,10 +349,13 @@ work(){const h=S.h;const tot=h.work.reduce((a,w)=>a+w.cost,0);const cos=[...new 
  <input id="ww" placeholder="What was done" required style="grid-column:1/-1"><input id="wm" type="number" min="0" placeholder="Cost ($)"><button class="btn">Add job</button></form></div>`;
 },
 paint(){const h=S.h;
- return top('Paint colors','Brand, color name and code, sheen, and where the leftover can is.')+
- `<div class="swatches">${h.paint.map(p=>`<div class="sw2"><div class="c" style="background:${p.hex};color:${parseInt(p.hex.slice(1,3),16)<120?'#fff':'#222'}">${esc(p.room)} · ${esc(p.surf)}</div><div class="b"><b>${esc(p.nm)}</b>${esc(p.br)} · ${esc(p.code)}<br>${esc(p.sh)}<br><span class="mute">Bought: ${esc(p.buy)}<br>Leftover: ${esc(p.left)}</span></div></div>`).join('')}
- <div class="sw2"><div class="c" style="background:var(--line)">+ Add a color</div><div class="b mute">Snap the can label and we fill in brand and code. (Not in this prototype.)</div></div></div>`;
+ const rooms=h.rooms.map(r=>({r,ps:h.paint.filter(p=>p.room===r)})).filter(x=>x.ps.length);
+ const missing=h.rooms.filter(r=>!h.paint.some(p=>p.room===r));
+ return `<div class="top"><div><h1>Paint colors</h1><p class="sub">${h.paint.length} colors in ${rooms.length} rooms · tap a color for where it was bought and where the leftover is</p></div></div>
+ <div class="swatches" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))">${rooms.map(x=>`<section class="pcard"><div class="strip">${x.ps.map(p=>`<i style="background:${p.hex}"></i>`).join('')}</div><h2>${esc(x.r)}</h2><ul>${x.ps.map(p=>`<li><details><summary><span class="dot" style="background:${p.hex}"></span><span><span class="mute" style="font-size:13px">${esc(p.surf)}</span><b style="display:block">${esc(p.nm)}</b><span style="font-size:14px">${esc(p.br)} · ${esc(p.code)} · ${esc(p.sh)}</span></span></summary><div class="more">Bought: ${esc(p.buy)}<br>Leftover paint: ${esc(p.left)}</div></details></li>`).join('')}</ul></section>`).join('')}</div>
+ ${missing.length?`<p class="mute" style="margin-top:18px">No paint recorded yet for ${missing.map(esc).join(', ')}.</p>`:''}`;
 },
+more(){return `<div class="top"><div><h1>More</h1></div></div><label class="mute" style="font-size:14px">Switch home</label>${homeSel().replace('homesel','homesel ghostsel')}<p><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">Set up another home</a></p><div class="items" style="border:1px solid var(--line)">${views.filter(v=>!['g','overview','electrical','paint','reminders'].includes(v[0])).map(([k,l])=>`<li><a href="#${k}" style="color:inherit;min-height:44px;display:flex;align-items:center;flex:1">${l}</a><span class="mute">›</span></li>`).join('')}</div><p class="mute" style="margin-top:16px">Sample homes and data. Nothing here is real.</p>`},
 emergency(){const h=S.h;
  return top('Emergency shutoffs','A one-screen page a guest or house sitter can read in seconds.')+
  `<div class="emg">Smell gas? Leave the house first, then call 911 and the gas company from outside.</div>
@@ -270,11 +384,22 @@ export(){const h=S.h;
 function render(){
  let v=location.hash.slice(1);if(!R[v])v='overview';
  nav(v);$('#main').innerHTML=R[v]();
+ const tb=[['overview','Home','M3 11 12 4l9 7v9h-6v-6H9v6H3z'],['electrical','Electrical','M13 2 4 14h7l-1 8 9-12h-7z'],['paint','Paint','M4 4h13v5H4zM17 6h3v6h-8v3'],['reminders','Reminders','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['more','More','M4 7h16M4 12h16M4 17h16']];
+ const inMore=!['overview','electrical','paint','reminders'].includes(v);
+ const fk=FABK[v];$('#fab').hidden=fk===undefined;$('#fab').dataset.k=fk||'';$('#fab').setAttribute('aria-label',fk?'Add '+ADD.find(a=>a[0]===fk)[1].toLowerCase():'Add something');
+ $('#tabs').innerHTML=tb.map(([k,l,d])=>`<a href="#${k}" class="${k===v||(k==='more'&&inMore)?'on':''}" style="position:relative">${k==='reminders'&&due(S.h).length?`<span class="tbadge">${due(S.h).length}</span>`:''}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${l}</a>`).join('');
 }
-document.addEventListener('change',e=>{if(e.target.id==='home'){S.h=homes.find(x=>x.id===e.target.value);S.brk=null;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#qr').innerHTML=results()}});
+document.addEventListener('change',e=>{if(e.target.classList.contains('homesel')||e.target.id==='home'){S.h=homes.find(x=>x.id===e.target.value);S.brk=null;S.q='';S.shut=null;S.room=null;render()}});
 document.addEventListener('click',e=>{
- const t=e.target.closest('button');if(!t)return;
- if(t.dataset.b){S.brk=+t.dataset.b===S.brk?null:+t.dataset.b;render();}
+ const t=e.target.closest('button');
+ document.querySelectorAll('.tip').forEach(x=>{if(!t||!t.contains(x))x.remove()});
+ if(!t)return;
+ if(t.dataset.term){e.stopPropagation();if(t.querySelector('.tip'))t.querySelector('.tip').remove();else{const d=document.createElement('span');d.className='tip';d.textContent=GLOSS[t.dataset.term];t.append(d)}return}
+ if(t.dataset.shut){S.shut=S.shut===t.dataset.shut?null:t.dataset.shut;render();return}
+ if(t.dataset.room){S.room=t.dataset.room;render();return}
+ if(t.dataset.try){S.q=t.dataset.try;render();const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length);return}
+ if(t.dataset.b){S.brk=+t.dataset.b===S.brk?null:+t.dataset.b;render();requestAnimationFrame(()=>$('#bdet')?.scrollIntoView({block:'center',behavior:'smooth'}));}
  else if(t.id==='clr'){S.brk=null;render()}
  else if(t.dataset.qf){S.qf=t.dataset.qf;render()}
  else if(t.dataset.rm){S.h.share.splice(+t.dataset.rm,1);render()}
@@ -289,6 +414,183 @@ document.addEventListener('submit',e=>{e.preventDefault();const h=S.h;
  if(e.target.id==='wform'){h.work.unshift({d:$('#wd').value,k:$('#wk').value,area:$('#wa').value,co:$('#wc').value.trim(),w:$('#ww').value.trim(),cost:+$('#wm').value||0});h.work.sort((a,b)=>b.d.localeCompare(a.d));render()}
 });
 addEventListener('hashchange',render);
+function homeSel(){return homes.length>1?`<select class="homesel" aria-label="Switch home">${homes.map(x=>`<option value="${x.id}" ${x===S.h?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}
+function checks(h){return [['Rooms',h.rooms.length>0,'setup'],['Water shutoff',!!h.shut.find(x=>x.k==='Water main')?.where,'setup'],['Shutoff photos',h.shut.some(x=>x.photo),'photo'],['Electrical panel',h.breakers.length>0,'setup'],['Outlets mapped to breakers',h.breakers.some(b=>b.it.length),'outlet'],['A paint color',h.paint.length>0,'paint'],['A past repair',h.work.length>0,'job'],['An appliance',(h.app||[]).length>0,'appliance']]}
+function progress(){const c=checks(S.h),d=c.filter(x=>x[1]).length;if(d===c.length)return '';
+ return `<div class="card" style="margin:0 0 14px"><div class="row" style="justify-content:space-between"><b>Your home record is ${Math.round(d/c.length*100)}% done</b><span class="mute" style="font-size:14px">${d} of ${c.length}</span></div><div class="bar" style="margin:10px 0"><i style="width:${d/c.length*100}%"></i></div><div class="hscroll">${c.filter(x=>!x[1]).map(x=>`<button class="chip" style="min-height:44px" data-next="${x[2]}">+ ${x[0]}</button>`).join('')}</div></div>`}
+
+// ---------- appliances, reminders and health ----------
+const DEFAULT_TASKS=[{t:'Replace furnace or HVAC filter',every:3},{t:'Test smoke and CO detectors',every:6},{t:'Clean gutters',every:6},{t:'Clean dryer vent',every:12}];
+const TODAY=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
+const ymDate=ym=>{if(!ym)return null;const [y,m]=ym.split('-').map(Number);return new Date(y,(m||1)-1,1)};
+const addMo=(ym,n)=>{const d=ymDate(ym);return d&&new Date(d.getFullYear(),d.getMonth()+n,1)};
+const days=d=>Math.round((d-TODAY)/864e5);
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',year:'numeric'});
+const thisYm=()=>`${TODAY.getFullYear()}-${String(TODAY.getMonth()+1).padStart(2,'0')}`;
+function wText(a){const e=ymDate(a.wEnd);if(!e)return 'No warranty recorded';const n=days(addMo(a.wEnd,1));return n<0?`Warranty ended ${fmt(e)}`:`Warranty until ${fmt(e)}`}
+function wTag(a){const e=ymDate(a.wEnd);if(!e)return '';const n=days(addMo(a.wEnd,1));return n<0?'<span class="tag bad">Warranty ended</span>':n<=90?`<span class="tag soon">Warranty ends in ${n} days</span>`:'<span class="tag ok">Under warranty</span>'}
+/** Everything with a schedule: home tasks and appliance service. */
+function schedule(h){return [...(h.tasks||[]).map((t,i)=>({title:t.t,every:t.every,last:t.last,ref:['task',i]})),...(h.app||[]).map((a,i)=>a.every?{title:`Service the ${a.nm.toLowerCase()}`,every:a.every,last:a.last,ref:['app',i],who:a.by,ph:a.ph}:null).filter(Boolean)]
+ .map(x=>{const d=x.last?addMo(x.last,x.every):TODAY;return {...x,dueDate:d,n:days(d)}})}
+/** Reminders: maintenance due within 30 days or overdue, warranties ending within 90 days. */
+function due(h){const a=schedule(h).filter(x=>x.n<=30).map(x=>({...x,kind:'maint'}));
+ const w=(h.app||[]).map((x,i)=>{const e=addMo(x.wEnd,1);if(!e)return null;const n=days(e);return n>=0&&n<=90?{title:`${x.nm} warranty ends`,dueDate:ymDate(x.wEnd),n,kind:'warranty',ref:['app',i],who:x.by,ph:x.ph}:null}).filter(Boolean);
+ return [...a,...w].sort((p,q)=>p.n-q.n)}
+function health(h){const c=checks(h),docs=c.filter(x=>x[1]).length/c.length;const sc=schedule(h);const onTime=sc.length?sc.filter(x=>x.n>=0).length/sc.length:1;
+ return {score:Math.round((docs*.5+onTime*.5)*100),docs:Math.round(docs*100),onTime:Math.round(onTime*100)}}
+function healthCard(){const h=S.h,x=health(h),d=due(h).slice(0,3);const col=x.score>=80?'#16a34a':x.score>=60?'#f59e0b':'#dc2626';
+ return `<div class="card health" style="margin-bottom:14px"><div class="ring" style="background:conic-gradient(${col} ${x.score*3.6}deg,var(--line) 0)" aria-label="Home health ${x.score} out of 100"><span>${x.score}</span></div>
+ <div><b>Home health</b><div class="mini"><span>Records</span><div class="bar"><i style="width:${x.docs}%"></i></div><span>${x.docs}%</span></div><div class="mini"><span>Upkeep on time</span><div class="bar"><i style="width:${x.onTime}%"></i></div><span>${x.onTime}%</span></div>
+ ${d.length?`<a href="#reminders" style="font-size:14px">${d.length===1?'1 thing needs':`${due(h).length} things need`} attention: ${esc(d[0].title.toLowerCase())}${d.length>1?'…':''}</a>`:'<span class="mute" style="font-size:14px">Nothing due this month.</span>'}</div></div>`}
+function dueTag(n){return n<0?`<span class="tag bad">${-n} days overdue</span>`:n===0?'<span class="tag soon">Due today</span>':`<span class="tag soon">Due in ${n} days</span>`}
+R.reminders=function(){const h=S.h,d=due(h),all=schedule(h).sort((a,b)=>a.n-b.n);
+ return `<div class="top"><div><h1>Reminders</h1><p class="sub">Maintenance coming up and warranties about to end. In the real app these also arrive by email or phone notification.</p></div></div>
+ <div class="split"><div class="card"><h2>Needs attention</h2>${d.length?d.map(x=>`<div class="rem"><div><b>${esc(x.title)}</b><br>${x.kind==='warranty'?`<span class="tag soon">Ends ${fmt(x.dueDate)}</span>`:dueTag(x.n)}${x.who?`<span class="mute" style="font-size:14px"> · ${esc(x.who)}${x.ph?' · '+esc(x.ph):''}</span>`:''}</div>${x.kind==='maint'?`<button class="btn" data-done="${x.ref.join(':')}">Done</button>`:`<a class="btn ghost" href="#appliances" style="display:inline-flex;align-items:center;text-decoration:none">View</a>`}</div>`).join(''):'<p class="mute">Nothing due in the next 30 days.</p>'}</div>
+ <div class="card"><h2>Upkeep schedule</h2>${all.map(x=>`<div class="rem"><div><b>${esc(x.title)}</b><br><span class="mute" style="font-size:14px">Every ${x.every} months · last ${x.last?fmt(ymDate(x.last)):'never recorded'}</span></div>${x.n<0?'<span class="tag bad">Overdue</span>':`<span class="mute" style="font-size:14px">${fmt(x.dueDate)}</span>`}</div>`).join('')}</div></div>`};
+R.appliances=function(){const h=S.h,a=h.app||[];
+ return `<div class="top"><div><h1>Appliances & warranties</h1><p class="sub">Model numbers, warranty dates and who to call, for everything that can break.</p></div></div>
+ ${a.length?`<div class="grid">${a.map((x,i)=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(x.nm)}</h2>${wTag(x)}</div><p style="margin:6px 0">${esc(x.br)} · ${esc(x.model)}<br><span class="mute">${esc(x.room)} · installed ${x.inst?fmt(ymDate(x.inst)):'date unknown'}</span></p>
+  <p style="margin:6px 0;font-size:14px">${wText(x)}</p>${x.every?`<p style="margin:6px 0;font-size:14px">Service every ${x.every} months · last ${x.last?fmt(ymDate(x.last)):'never recorded'}</p>`:''}
+  <p style="margin:10px 0 0"><b>Who to call:</b> ${esc(x.by||'Not recorded')}${x.ph?` · <a href="tel:${esc(x.ph)}">${esc(x.ph)}</a>`:''}</p>${x.receipt?`<img class="thumb" src="${x.receipt}" alt="Receipt" style="margin-top:10px;max-height:140px">`:''}</div>`).join('')}</div>`:'<p class="mute">No appliances yet. Tap + and choose Appliance or Scan a receipt.</p>'}
+ <p class="mute" style="font-size:14px;margin-top:14px">Sample phone numbers use 555.</p>`};
+// ---------- ask in plain English ----------
+const STOP=new Set('when what who where which how is was were did does do the a an my of on in it i last time to for has have been our we me any'.split(' '));
+const isQ=q=>/\?\s*$/.test(q)||/^(when|what|who|where|which|how|is|did|does|do)\b/i.test(q.trim());
+function answer(q){const h=S.h,l=q.toLowerCase(),words=l.replace(/[?.,]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w)&&!/^(serviced|service|warranty|breaker|installed|install|company|call|repaired|replaced|painted|color|paint|shut|shutoff|off)$/.test(w));
+ const hit=(t)=>words.length&&words.every(w=>t.toLowerCase().includes(w.length>4?w.replace(/(ations?|ed|ing|es|s)$/,''):w));
+ const app=(h.app||[]).find(a=>hit(`${a.nm} ${a.br} ${a.room}`));
+ if(/warrant/.test(l)&&app)return `Your ${app.nm.toLowerCase()} (${app.br}) ${wText(app).replace('Warranty','warranty').replace(/^warranty until/,'is under warranty until').replace(/^warranty ended/,'warranty ended')}.`;
+ if(/servic|maint/.test(l)&&app)return app.last?`The ${app.nm.toLowerCase()} was last serviced in ${fmt(ymDate(app.last))}${app.every?`. Next service is due ${fmt(addMo(app.last,app.every))}`:''}. Call ${app.by}${app.ph?' at '+app.ph:''}.`:`No service is recorded for the ${app.nm.toLowerCase()} yet.`;
+ if(/\bwho\b|company|call|install/.test(l)){if(app)return `Call ${app.by||'nobody recorded'}${app.ph?' at '+app.ph:''} for the ${app.nm.toLowerCase()}. It was installed in ${fmt(ymDate(app.inst))}.`;const j=h.work.find(w=>hit(`${w.area} ${w.w}`));if(j)return `${j.co} did it in ${mo(j.d)}: ${j.w}.`}
+ if(/breaker/.test(l)){for(const b of h.breakers)for(const i of b.it)if(hit(`${i[0]} ${i[2]} ${i[1]}`))return `${i[2]} (${i[0]}) is on breaker ${b.n}, ${b.l}.`}
+ if(/paint|color/.test(l)){const p=h.paint.find(p=>hit(`${p.room} ${p.surf}`));if(p)return `${p.room} ${p.surf.toLowerCase()}: ${p.nm} by ${p.br}, code ${p.code}, ${p.sh.toLowerCase()}. Leftover: ${p.left}.`}
+ if(/shut|turn off/.test(l)){const sh=h.shut.find(x=>l.includes(x.k.split(' ')[0].toLowerCase()));if(sh)return sh.where?`${sh.k==='Water main'?'Water':sh.k} shutoff: ${sh.where}`:`The ${sh.k.toLowerCase()} shutoff isn't filled in yet.`}
+ if(/\bwhen\b/.test(l)){const j=h.work.find(w=>hit(`${w.area} ${w.k} ${w.w}`));if(j)return `${mo(j.d)}: ${j.w} (${j.co}).`;if(app)return `The ${app.nm.toLowerCase()} was installed in ${fmt(ymDate(app.inst))}.`}
+ return null}
+R.import=function(){return `<div class="top"><div><h1>Import a spreadsheet</h1><p class="sub">Already keep a list of appliances? Paste it or choose a CSV file. Columns: name, brand, model, room, installed, warranty_end, installer, phone, service_every_months.</p></div></div>
+ <div class="card"><form class="f" id="csvform"><label>Choose a CSV file<input type="file" accept=".csv,text/csv" id="csvfile"></label><label>Or paste rows<textarea id="csvtext" rows="6" placeholder="name,brand,model,room,installed,warranty_end,installer,phone,service_every_months">${esc(S.csv||'')}</textarea></label>
+ <div class="row"><button type="button" class="btn ghost" id="csvtpl">Copy template</button><button type="button" class="btn ghost" id="csvprev">Preview</button></div></form><div id="csvout">${S.csvRows?csvPreview():''}</div></div>`};
+function parseCsv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}
+ const clean=rows.filter(r=>r.some(x=>x.trim()));if(!clean.length)return [];const hd=clean[0].map(x=>x.trim().toLowerCase());const hasHead=hd.includes('name');const cols=hasHead?hd:['name','brand','model','room','installed','warranty_end','installer','phone','service_every_months'];
+ return (hasHead?clean.slice(1):clean).map(r=>{const o={};cols.forEach((c,i)=>o[c]=(r[i]||'').trim());const ym=v=>{if(!v)return '';const m=v.match(/^(\d{4})-(\d{1,2})/)||v.match(/^(\d{1,2})\/(?:\d{1,2}\/)?(\d{4})$/);if(!m)return null;return m[1].length===4?`${m[1]}-${m[2].padStart(2,'0')}`:`${m[2]}-${m[1].padStart(2,'0')}`};
+  const inst=ym(o.installed),w=ym(o.warranty_end);const err=!o.name?'Name is missing':inst===null?'Installed date not understood':w===null?'Warranty date not understood':tier1.test(Object.values(o).join(' '))?'Looks like it contains a code or password':'';
+  return {ok:!err,err,a:{nm:o.name,br:o.brand,model:o.model,room:o.room,inst:inst||'',wEnd:w||'',by:o.installer,ph:o.phone,every:+o.service_every_months||0,last:''}}})}
+function csvPreview(){const r=S.csvRows;const good=r.filter(x=>x.ok).length;return `<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Name</th><th>Brand and model</th><th>Room</th><th>Warranty</th><th>Status</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.a.nm)}</td><td>${esc(x.a.br)} ${esc(x.a.model)}</td><td>${esc(x.a.room)}</td><td>${x.a.wEnd?fmt(ymDate(x.a.wEnd)):''}</td><td>${x.ok?'<span class="tick">Ready</span>':`<span class="cross">${esc(x.err)}</span>`}</td></tr>`).join('')}</tbody></table></div>
+ <button class="btn" id="csvgo" style="margin-top:12px" ${good?'':'disabled'}>Import ${good} appliance${good===1?'':'s'}</button>`}
+R.welcome=function(){return `<div class="hero"><h1>The owner's manual your house never came with</h1><p>Breaker map, shutoffs, paint colors, appliances and every repair, in one private place. Set it up on your computer, look it up on your phone.</p><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px">Start free</a></div>
+ <div class="grid" style="margin-top:20px">${[['Find any breaker','Pick the room, tap the outlet, see the breaker.'],['Shutoffs in one tap','Water, gas and power, with photos, for you or a house sitter.'],['Never lose a paint color','Brand, name, code and where the leftover can is.'],['Reminders that matter','Filters, detectors and warranties before they lapse.'],['Ask your house','"When was the water heater serviced?"'],['Hand it to the buyer','House facts go with the sale. Your personal details stay with you.']].map(([a,b])=>`<div class="card"><h3>${a}</h3><p style="margin:6px 0 0">${b}</p></div>`).join('')}</div>
+ <h2 style="margin:28px 0 12px">Pricing</h2><div class="price"><div class="big">$39<span style="font-size:18px;font-weight:500"> a year per home</span></div><p>Free for 30 days. No card needed. Cancel any time, and export everything when you go.</p><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">Start free trial</a><p class="mute" style="font-size:13px;margin-bottom:0">Sample price for the prototype. Not decided.</p></div>
+ <p class="mute" style="margin-top:18px">Private by default: no public pages, nothing searchable by address, no ad trackers. We never collect alarm codes, Wi-Fi passwords or lock codes.</p>`};
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.done){const [k,i]=t.dataset.done.split(':');const o=k==='task'?S.h.tasks[+i]:S.h.app[+i];o.last=thisYm();render();toast('Marked done')}
+ if(t.id==='csvprev'){S.csv=$('#csvtext').value;S.csvRows=parseCsv(S.csv);$('#csvout').innerHTML=S.csvRows.length?csvPreview():'<p class="mute">No rows found.</p>'}
+ if(t.id==='csvtpl'){navigator.clipboard?.writeText('name,brand,model,room,installed,warranty_end,installer,phone,service_every_months\nWasher,Whirlpool,WTW5000DW,Laundry,2022-03,2025-03,Appliance store,555-0100,0\n').then(()=>toast('Template copied'),()=>toast('Copy was blocked here'))}
+ if(t.id==='csvgo'){const ok=S.csvRows.filter(x=>x.ok).map(x=>x.a);(S.h.app=S.h.app||[]).push(...ok);S.csvRows=null;S.csv='';location.hash='appliances';toast(`Imported ${ok.length}`)}
+});
+document.addEventListener('change',async e=>{if(e.target.id==='csvfile'&&e.target.files[0]){const t=await e.target.files[0].text();S.csv=t;S.csvRows=parseCsv(t);$('#csvtext').value=t;$('#csvout').innerHTML=S.csvRows.length?csvPreview():'<p class="mute">No rows found.</p>'}});
+// ---------- guided setup ----------
+const ROOMS=['Kitchen','Living room','Dining room','Primary bedroom','Bedroom 2','Bedroom 3','Bathroom','Half bath','Laundry','Basement','Garage','Attic','Office','Exterior'];
+const SU={step:0,name:'',rooms:new Set(['Kitchen','Living room','Primary bedroom','Bathroom']),extra:'',shut:{'Water main':{},Gas:{},Power:{}},panel:{brand:'',amps:'200',count:'20'},paint:{room:'',surface:'Walls',br:'',nm:'',code:'',sh:'Eggshell',hex:'#d9d4c7'}};
+const STEPS=['Name','Rooms','Shutoffs','Panel','Paint','Done'];
+function shotInput(id,label,src){return `${src?`<img class="thumb" src="${src}" alt="">`:''}<label class="shotbtn"><input type="file" accept="image/*" capture="environment" data-shot="${id}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${src?'Retake photo':label}</label>`}
+R.setup=function(){const st=SU.step;const bar=`<div class="steps" aria-label="Step ${st+1} of ${STEPS.length}">${STEPS.map((x,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div><p class="mute" style="margin:0 0 6px;font-size:14px">Step ${st+1} of ${STEPS.length} · about 5 minutes total</p>`;
+ const back=st>0&&st<5?`<button class="btn ghost" data-su="back">Back</button>`:'<span></span>';
+ const body=[
+ ()=>`<h1>Let's set up your home</h1><p class="sub">Five quick steps. You can skip anything and come back later.</p><form class="f" onsubmit="return false"><label>What do you call your home?<input data-su-f="name" value="${esc(SU.name)}" placeholder="For example: Maple Street house"></label></form>
+   <p class="mute" style="font-size:14px;margin-top:16px">We never ask for alarm codes, Wi-Fi passwords, lock codes or camera locations, and you shouldn't enter them anywhere.</p>`,
+ ()=>`<h1>Which rooms do you have?</h1><p class="sub">Tap to add or remove.</p><div class="chips" style="margin-top:12px">${[...new Set([...ROOMS,...SU.rooms])].map(r=>`<button class="chip ${SU.rooms.has(r)?'on':''}" data-suroom="${esc(r)}" style="min-height:44px">${esc(r)}</button>`).join('')}</div>
+   <form class="f" id="suroomf"><label>Another room<span class="row"><input data-su-f="extra" value="${esc(SU.extra)}" placeholder="Sunroom, workshop…" style="flex:1"><button class="btn ghost">Add</button></span></label></form>`,
+ ()=>`<h1>Where are your shutoffs?</h1><p class="sub">The page a house sitter needs in an emergency. A photo helps most.</p>${Object.entries(SU.shut).map(([k,v])=>`<div class="card" style="margin-top:12px"><h2>${k==='Water main'?'Water':k}</h2><form class="f" onsubmit="return false"><label>Where is it, and how do you turn it?<textarea rows="2" data-su-shut="${k}" placeholder="${k==='Gas'?'Outside by the meter, needs a wrench':k==='Power'?'Main breaker at the top of the panel':'Basement, by the water meter'}">${esc(v.where||'')}</textarea></label>${shotInput('su-'+k,'Add a photo',v.photo)}</form></div>`).join('')}`,
+ ()=>`<h1>Your electrical panel</h1><p class="sub">Snap the panel door label so you have it. You can map outlets to breakers any time with the + button.</p><form class="f" onsubmit="return false">${shotInput('su-panel','Photo of the panel label',SU.panel.photo)}
+   <label>Brand (on the panel door)<input data-su-p="brand" value="${esc(SU.panel.brand)}" placeholder="Square D, Siemens, Eaton…"></label>
+   <div class="two"><label>Main breaker size<select data-su-p="amps">${['60','100','125','150','200','400'].map(a=>`<option ${a===SU.panel.amps?'selected':''}>${a}</option>`).join('')}</select></label><label>How many breakers?<input type="number" min="1" max="60" data-su-p="count" value="${esc(SU.panel.count)}"></label></div>
+   <label>Where is the panel?<input data-su-p="where" value="${esc(SU.panel.where||'')}" placeholder="Garage wall, basement…"></label></form>`,
+ ()=>`<h1>Add one paint color</h1><p class="sub">Grab any leftover can. The label has the brand, name and code. Optional.</p><form class="f" onsubmit="return false">${shotInput('su-paint','Photo of the can label',SU.paint.photo)}
+   <div class="two"><label>Room<select data-su-c="room">${[...SU.rooms].map(r=>`<option ${r===SU.paint.room?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label>Surface<select data-su-c="surface">${['Walls','Trim','Ceiling','Cabinets','Doors'].map(x=>`<option ${x===SU.paint.surface?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="two"><label>Brand<input data-su-c="br" list="brands" value="${esc(SU.paint.br)}"></label><label>Color name<input data-su-c="nm" value="${esc(SU.paint.nm)}"></label></div>
+   <div class="two"><label>Color code<input data-su-c="code" value="${esc(SU.paint.code)}" placeholder="SW 7029"></label><label>Sheen<select data-su-c="sh">${['Flat','Matte','Eggshell','Satin','Semi-gloss','Gloss'].map(x=>`<option ${x===SU.paint.sh?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <label>Closest color<input type="color" data-su-c="hex" value="${SU.paint.hex}"></label></form>`,
+ ()=>`<h1>You're set up</h1><p class="sub">Here's what's in your home record. The rest can be added any time with the + button.</p><ul class="done" style="list-style:none;padding:0">${[['Rooms',SU.rooms.size+' rooms'],['Shutoffs',Object.values(SU.shut).filter(v=>v.where).length+' of 3 described'],['Photos',[...Object.values(SU.shut),SU.panel,SU.paint].filter(v=>v.photo).length+' added'],['Electrical panel',SU.panel.count+' breakers, '+SU.panel.amps+'A main'],['Paint',SU.paint.nm?SU.paint.nm:'Skipped']].map(([a,b])=>`<li><span class="tick">✓</span> <b>${a}:</b> ${esc(b)}</li>`).join('')}</ul>`
+ ][st]();
+ const next=st<4?`<button class="btn" data-su="next">Next</button>`:st===4?`<span class="row"><button class="btn ghost" data-su="skip">Skip</button><button class="btn" data-su="next">Next</button></span>`:`<button class="btn" data-su="finish">Go to my home</button>`;
+ return `<div class="setup">${bar}${body}<div class="navrow">${back}${next}</div></div><datalist id="brands">${BRANDS.map(b=>`<option value="${b}">`).join('')}</datalist>`;
+};
+const BRANDS=['Sherwin-Williams','Benjamin Moore','Behr','Valspar','PPG','Farrow & Ball','Clark+Kensington','Dunn-Edwards'];
+function finishSetup(){const id='h'+Date.now();const n=+SU.panel.count||0;
+ const h={id,name:SU.name.trim()||'My home',built:'',rooms:[...SU.rooms],panel:{brand:SU.panel.brand||'Panel',amps:+SU.panel.amps,where:SU.panel.where||'',photo:SU.panel.photo},
+  breakers:Array.from({length:n},(_,i)=>({n:i+1,a:'',l:'Not labeled yet',it:[]})),quirks:[],work:[],
+  paint:SU.paint.nm||SU.paint.br?[{room:SU.paint.room||[...SU.rooms][0],surf:SU.paint.surface,br:SU.paint.br,nm:SU.paint.nm,code:SU.paint.code,sh:SU.paint.sh,hex:SU.paint.hex,buy:'',left:'',photo:SU.paint.photo}]:[],
+  shut:Object.entries(SU.shut).map(([k,v])=>({k,where:(v.where||'').trim(),photo:v.photo})),photos:[],app:[],tasks:DEFAULT_TASKS.map(t=>({...t,last:''})),share:[],log:[[new Date().toLocaleString(),'You','Created home record']]};
+ homes.push(h);S.h=h;S.q='';S.shut=null;S.room=null;S.brk=null;SU.step=0;location.hash='overview';render();toast('Home created');}
+// ---------- photos: re-drawn on a canvas, which drops location and camera data ----------
+async function cleanPhoto(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1400/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+R.photos=function(){const h=S.h;const all=[...h.shut.filter(x=>x.photo).map(x=>({src:x.photo,cap:`${x.k==='Water main'?'Water':x.k} shutoff`})),...(h.panel.photo?[{src:h.panel.photo,cap:'Electrical panel'}]:[]),...h.paint.filter(p=>p.photo).map(p=>({src:p.photo,cap:`${p.room} paint: ${p.nm}`})),...(h.photos||[]).map(p=>({src:p.src,cap:`${p.what}${p.room?' · '+p.room:''}${p.note?' · '+p.note:''}`}))];
+ return `<div class="top"><div><h1>Photos</h1><p class="sub">Location and camera details are removed from every photo when it's added.</p></div></div>${all.length?`<div class="swatches">${all.map(p=>`<figure class="sw2" style="margin:0"><img src="${p.src}" alt="${esc(p.cap)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block"><figcaption class="b">${esc(p.cap)}</figcaption></figure>`).join('')}</div>`:'<p class="mute">No photos yet. Tap + and choose Photo.</p>'}`};
+// ---------- quick add sheet ----------
+const ADD=[['receipt','Scan a receipt','Snap it, then confirm the item'],['appliance','Appliance','Model, warranty, installer'],['photo','Photo','Shutoff, panel, paint can'],['paint','Paint color','Brand, name, code'],['job','Repair or renovation','What, when, which company'],['quirk','Quirk or issue','Something odd about the house'],['outlet','Outlet or light','Which breaker it is on']];
+let SH={kind:null,photo:null};
+// The + button adds the kind of thing the current page shows. Only Home offers the full menu; pages with nothing to add hide it.
+const FABK={overview:null,electrical:'outlet',paint:'paint',appliances:'appliance',photos:'photo',quirks:'quirk',work:'job'};
+function sheet(kind){SH={kind,photo:null};drawSheet()}
+function closeSheet(){$('#sheet').innerHTML='';SH={kind:null,photo:null}}
+const APPF=rooms=>`<label>What is it?<input name="nm" required placeholder="Dishwasher, water heater…"></label><div class="two"><label>Brand<input name="br"></label><label>Model<input name="model"></label></div><div class="two"><label>Room<select name="room">${rooms}</select></label><label>Installed<input type="month" name="inst"></label></div><div class="two"><label>Warranty ends<input type="month" name="wEnd"></label><label>Service every<select name="every"><option value="0">No schedule</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">Year</option><option value="24">2 years</option></select></label></div><div class="two"><label>Installer or store<input name="by"></label><label>Their phone<input name="ph" type="tel"></label></div>`;
+function drawSheet(){const h=S.h,k=SH.kind;const rooms=h.rooms.map(r=>`<option>${esc(r)}</option>`).join('');
+ const head=(t)=>`<div class="row" style="justify-content:space-between"><h2>${t}</h2><button class="btn ghost" data-sheet="close">Close</button></div>`;
+ let body;
+ if(!k)body=head('What are you adding?')+`<div class="opts">${ADD.map(([id,l,d])=>`<button data-sheet="${id}">${l}<span>${d}</span></button>`).join('')}</div>`;
+ else body=head(ADD.find(a=>a[0]===k)[1])+`<form class="f" id="addform" data-kind="${k}">`+({
+  receipt:`${shotInput('sheet','Snap the receipt',SH.photo)}<p class="mute" style="font-size:14px;margin:0">Automatic reading of the receipt turns on once an AI reading service is connected. For now, check the photo and fill in the item below.</p>${APPF(rooms)}`,
+  appliance:`<button type="button" class="btn ghost" data-sheet="receipt">Scan a receipt instead</button>${APPF(rooms)}`,
+  photo:`${shotInput('sheet',`Take or choose a photo`,SH.photo)}<label>What is it?<select name="what">${['Water shutoff','Gas shutoff','Power shutoff','Electrical panel','Paint can label','Appliance label','Receipt','Other'].map(x=>`<option>${x}</option>`).join('')}</select></label><label>Room<select name="room"><option value="">Not a room</option>${rooms}</select></label><label>Note<input name="note" placeholder="Optional"></label>`,
+  paint:`<div class="two"><label>Room<select name="room">${rooms}</select></label><label>Surface<select name="surf">${['Walls','Trim','Ceiling','Cabinets','Doors'].map(x=>`<option>${x}</option>`).join('')}</select></label></div><div class="two"><label>Brand<input name="br" list="brands2" required></label><label>Color name<input name="nm" required></label></div><div class="two"><label>Code<input name="code"></label><label>Sheen<select name="sh">${['Flat','Matte','Eggshell','Satin','Semi-gloss','Gloss'].map(x=>`<option ${x==='Eggshell'?'selected':''}>${x}</option>`).join('')}</select></label></div><div class="two"><label>Closest color<input type="color" name="hex" value="#d9d4c7"></label><label>Leftover can<input name="left" placeholder="Garage shelf"></label></div><datalist id="brands2">${BRANDS.map(b=>`<option value="${b}">`).join('')}</datalist>`,
+  job:`<div class="two"><label>When<input type="month" name="d" required></label><label>Type<select name="k"><option>Repair</option><option>Renovation</option><option>Maintenance</option></select></label></div><label>Room or area<select name="area">${rooms}</select></label><label>What was done<input name="w" required></label><div class="two"><label>Company<input name="co" list="cos2"></label><label>Cost ($)<input type="number" min="0" name="cost"></label></div><datalist id="cos2">${[...new Set(h.work.map(w=>w.co))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`,
+  quirk:`<div class="two"><label>Room or area<select name="area">${rooms}</select></label><label>Status<select name="s"><option value="open">Open</option><option value="watch">Watching</option><option value="fixed">Fixed</option></select></label></div><label>What's odd?<textarea name="t" rows="3" required placeholder="What happens, when, what you've tried"></textarea></label><p class="warn">Don't enter alarm codes, Wi-Fi passwords, lock codes or camera locations.</p>`,
+  outlet:`<div class="two"><label>Room<select name="room">${rooms}</select></label><label>Type<select name="k"><option>Outlet</option><option>Light</option><option>Appliance</option><option>Switch</option></select></label></div><label>Which one?<input name="l" required placeholder="Left of the sink, ceiling fan…"></label><div class="two"><label>Breaker<select name="n">${h.breakers.map(b=>`<option value="${b.n}">Breaker ${b.n}${b.l&&b.l!=='Not labeled yet'?' · '+esc(b.l):''}</option>`).join('')}</select></label><label>Grounded (3-prong)?<select name="g"><option value="1">Yes</option><option value="0">No</option><option value="1">Not sure</option></select></label></div>`
+ })[k]+`<p class="err" id="adderr" hidden></p><button class="btn">Save</button></form>`;
+ $('#sheet').innerHTML=`<div class="ov" data-sheet="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Add">${body}</div></div>`;
+ $('#sheet .sheet button, #sheet .sheet input, #sheet .sheet select')?.focus();
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-sheet],[data-su],[data-suroom],[data-next],#fab');
+ if(!t)return;
+ if(t.id==='fab'){sheet(t.dataset.k||null);return}
+ if(t.dataset.next){if(t.dataset.next==='setup'){location.hash='setup'}else sheet(t.dataset.next);return}
+ if(t.dataset.sheet){if(t.dataset.sheet==='bg'&&e.target!==t)return;if(t.dataset.sheet==='close'||t.dataset.sheet==='bg')closeSheet();else sheet(t.dataset.sheet);return}
+ if(t.dataset.suroom){const r=t.dataset.suroom;SU.rooms.has(r)?SU.rooms.delete(r):SU.rooms.add(r);render();return}
+ if(t.dataset.su){const a=t.dataset.su;
+  if(a==='next'||a==='skip'){if(SU.step===4&&a==='skip')SU.paint.nm=SU.paint.br='';if(SU.step===1&&!SU.rooms.size){toast('Pick at least one room');return}SU.step++;if(SU.step===4&&!SU.paint.room)SU.paint.room=[...SU.rooms][0];}
+  if(a==='back')SU.step--;
+  if(a==='finish'){finishSetup();return}
+  render();scrollTo(0,0);}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH.kind!==undefined&&$('#sheet').innerHTML)closeSheet()});
+document.addEventListener('input',e=>{const d=e.target.dataset;
+ if(d.suF!==undefined)SU[d.suF]=e.target.value;
+ if(d.suShut)SU.shut[d.suShut].where=e.target.value;
+ if(d.suP)SU.panel[d.suP]=e.target.value;
+ if(d.suC)SU.paint[d.suC]=e.target.value;
+});
+document.addEventListener('change',async e=>{const d=e.target.dataset;if(!d.shot||!e.target.files[0])return;
+ let src;try{src=await cleanPhoto(e.target.files[0])}catch{toast("That photo couldn't be read");return}
+ if(d.shot==='sheet'){SH.photo=src;const f=new FormData($('#addform'));drawSheet();for(const [k,v] of f)if($(`#addform [name="${k}"]`))$(`#addform [name="${k}"]`).value=v;return}
+ if(d.shot==='su-panel')SU.panel.photo=src;else if(d.shot==='su-paint')SU.paint.photo=src;else SU.shut[d.shot.slice(3)].photo=src;
+ render();toast('Photo added. Location data removed.')});
+document.addEventListener('submit',e=>{if(e.target.id==='suroomf'){e.preventDefault();const v=SU.extra.trim();if(v){SU.rooms.add(v);SU.extra=''}render();return}
+ if(e.target.id!=='addform')return;e.preventDefault();e.stopImmediatePropagation();const h=S.h,k=e.target.dataset.kind,f=Object.fromEntries(new FormData(e.target));
+ const er=m=>{const x=$('#adderr');x.hidden=false;x.textContent=m};
+ for(const v of Object.values(f))if(typeof v==='string'&&tier1.test(v))return er('This looks like it contains a code, password or card number. Please remove it before saving.');
+ if(k==='photo'){if(!SH.photo)return er('Add a photo first.');const map={'Water shutoff':'Water main','Gas shutoff':'Gas','Power shutoff':'Power'};
+  if(map[f.what]){const sh=h.shut.find(x=>x.k===map[f.what]);if(sh)sh.photo=SH.photo}else if(f.what==='Electrical panel')h.panel.photo=SH.photo;else (h.photos=h.photos||[]).push({src:SH.photo,what:f.what,room:f.room,note:f.note})}
+ if(k==='receipt'&&!SH.photo)return er('Snap the receipt first.');
+ if(k==='appliance'||k==='receipt')(h.app=h.app||[]).push({nm:f.nm,br:f.br,model:f.model,room:f.room,inst:f.inst,wEnd:f.wEnd,by:f.by,ph:f.ph,every:+f.every,last:'',receipt:k==='receipt'?SH.photo:undefined});
+ if(k==='paint')h.paint.push({room:f.room,surf:f.surf,br:f.br,nm:f.nm,code:f.code,sh:f.sh,hex:f.hex,buy:'',left:f.left||'Not recorded'});
+ if(k==='job'){h.work.unshift({d:f.d,k:f.k,area:f.area,w:f.w,co:f.co||'Did it myself',cost:+f.cost||0});h.work.sort((a,b)=>b.d.localeCompare(a.d))}
+ if(k==='quirk'){const n=new Date();h.quirks.unshift({area:f.area,t:f.t,s:f.s,d:`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`})}
+ if(k==='outlet'){const b=h.breakers.find(x=>x.n===+f.n);b.it.push([f.room,f.k,f.l,+f.g]);if(b.l==='Not labeled yet')b.l=f.room}
+ closeSheet();render();toast('Saved');
+},true);
+
 render();
 }
 </script>
