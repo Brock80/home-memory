@@ -158,13 +158,24 @@ form.add input,form.add select,form.add textarea{width:100%;padding:10px 12px;bo
 .hero{background:var(--side);color:#fff;border-radius:20px;padding:clamp(24px,5vw,56px)}.hero h1{font-size:clamp(34px,5vw,52px);max-width:16ch}.hero p{font-size:18px;max-width:52ch;opacity:.9}
 .price{border:2px solid var(--acc);border-radius:20px;padding:24px;max-width:420px}
 @media(prefers-reduced-motion:no-preference){.brk,.chip{transition:background .15s}}
+.bare nav.side,.bare~.tabs,.bare~.fab{display:none!important}.bare{grid-template-columns:1fr!important}
+.start{max-width:640px;margin:6vh auto 0;text-align:center}
+.start h1{font-size:clamp(28px,5vw,40px);margin:12px 0 8px}.start>p{font-size:18px;opacity:.8;margin:0 0 28px}
+.choice{display:grid;gap:14px;text-align:left}
+.choice a,.choice button{display:flex;gap:16px;align-items:center;width:100%;padding:20px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:inherit;text-decoration:none;font:inherit;cursor:pointer;min-height:84px}
+.choice a:hover,.choice button:hover{border-color:var(--acc)}
+.choice .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:var(--acc);color:#fff}
+.choice .ic.alt{background:var(--side)}
+.choice b{display:block;font-size:20px}.choice small{display:block;opacity:.7;font-size:15px;margin-top:2px}
+.homes{display:grid;gap:10px;margin-top:10px}
+.homes button{text-align:left;min-height:64px;padding:14px 18px;border-width:1px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div class="app">
 <nav class="side" id="nav">
-  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 14 15 4l12 10v13H3z" fill="#ff6b4a"/><path d="M15 4l12 10v13H15z" fill="#e0553a"/><rect x="11" y="17" width="8" height="10" rx="1" fill="#0f4c4a"/></svg><span>Home Memory</span></div>
+  <a href="#start" class="brand" style="padding:0;min-height:0;opacity:1" aria-label="Start screen"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 14 15 4l12 10v13H3z" fill="#ff6b4a"/><path d="M15 4l12 10v13H15z" fill="#e0553a"/><rect x="11" y="17" width="8" height="10" rx="1" fill="#0f4c4a"/></svg><span>Home Memory</span></a>
 </nav>
 <main id="main"></main>
 </div>
@@ -382,13 +393,15 @@ export(){const h=S.h;
  <div class="card"><h2>Delete this home</h2><p>Removes the whole record and its photos. This cannot be undone.</p><button class="btn ghost" style="color:var(--bad);border-color:var(--bad)" id="del">Delete…</button><p class="mute" id="delm" hidden>In the real app this asks you to type the home's name. Disabled in the prototype.</p></div></div>`;
 }};
 function render(){
- let v=location.hash.slice(1);if(!R[v])v='overview';
+ let v=location.hash.slice(1);if(!R[v])v='start';
+ $('.app').classList.toggle('bare',v==='start');
  nav(v);$('#main').innerHTML=R[v]();
  const tb=[['overview','Home','M3 11 12 4l9 7v9h-6v-6H9v6H3z'],['electrical','Electrical','M13 2 4 14h7l-1 8 9-12h-7z'],['paint','Paint','M4 4h13v5H4zM17 6h3v6h-8v3'],['reminders','Reminders','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['more','More','M4 7h16M4 12h16M4 17h16']];
  const inMore=!['overview','electrical','paint','reminders'].includes(v);
  const fk=FABK[v];$('#fab').hidden=fk===undefined;$('#fab').dataset.k=fk||'';$('#fab').setAttribute('aria-label',fk?'Add '+ADD.find(a=>a[0]===fk)[1].toLowerCase():'Add something');
  $('#tabs').innerHTML=tb.map(([k,l,d])=>`<a href="#${k}" class="${k===v||(k==='more'&&inMore)?'on':''}" style="position:relative">${k==='reminders'&&due(S.h).length?`<span class="tbadge">${due(S.h).length}</span>`:''}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${l}</a>`).join('');
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;S.h=homes.find(x=>x.id===b.dataset.open);S.brk=null;S.q='';S.shut=null;S.room=null;if(location.hash==='#overview')render();else location.hash='overview'});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#qr').innerHTML=results()}});
 document.addEventListener('change',e=>{if(e.target.classList.contains('homesel')||e.target.id==='home'){S.h=homes.find(x=>x.id===e.target.value);S.brk=null;S.q='';S.shut=null;S.room=null;render()}});
 document.addEventListener('click',e=>{
@@ -477,6 +490,13 @@ function parseCsv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
   return {ok:!err,err,a:{nm:o.name,br:o.brand,model:o.model,room:o.room,inst:inst||'',wEnd:w||'',by:o.installer,ph:o.phone,every:+o.service_every_months||0,last:''}}})}
 function csvPreview(){const r=S.csvRows;const good=r.filter(x=>x.ok).length;return `<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Name</th><th>Brand and model</th><th>Room</th><th>Warranty</th><th>Status</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.a.nm)}</td><td>${esc(x.a.br)} ${esc(x.a.model)}</td><td>${esc(x.a.room)}</td><td>${x.a.wEnd?fmt(ymDate(x.a.wEnd)):''}</td><td>${x.ok?'<span class="tick">Ready</span>':`<span class="cross">${esc(x.err)}</span>`}</td></tr>`).join('')}</tbody></table></div>
  <button class="btn" id="csvgo" style="margin-top:12px" ${good?'':'disabled'}>Import ${good} appliance${good===1?'':'s'}</button>`}
+R.start=function(){const done=h=>checks(h).filter(c=>c[1]).length;
+ return `<div class="start"><svg width="64" height="64" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 14 15 4l12 10v13H3z" fill="#ff6b4a"/><path d="M15 4l12 10v13H15z" fill="#e0553a"/><rect x="11" y="17" width="8" height="10" rx="1" fill="#0f4c4a"/></svg>
+ <h1>Welcome to Home Memory</h1><p>Everything about your house, in one place. What would you like to do?</p>
+ <div class="choice"><a href="#setup"><span class="ic">+</span><span><b>Set up a home</b><small>About 5 minutes. We'll walk you through it one step at a time.</small></span></a>
+ ${homes.length?`<div><div style="display:flex;gap:16px;align-items:center;padding:18px 20px 4px"><span class="ic alt" style="flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;color:#fff">⌂</span><span><b>Review a home I've set up</b><small>Pick one to open it.</small></span></div>
+ <div class="homes">${homes.map(h=>`<button data-open="${h.id}"><span><b style="font-size:18px">${esc(h.name)}</b><small>${done(h)} of 8 basics filled in</small></span><span style="margin-left:auto;font-size:22px;opacity:.5">›</span></button>`).join('')}</div></div>`:''}</div>
+ <p class="mute" style="margin-top:28px;font-size:14px">Sample homes and data. Nothing here is real. <a href="#welcome">What is Home Memory?</a></p></div>`};
 R.welcome=function(){return `<div class="hero"><h1>The owner's manual your house never came with</h1><p>Breaker map, shutoffs, paint colors, appliances and every repair, in one private place. Set it up on your computer, look it up on your phone.</p><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px">Start free</a></div>
  <div class="grid" style="margin-top:20px">${[['Find any breaker','Pick the room, tap the outlet, see the breaker.'],['Shutoffs in one tap','Water, gas and power, with photos, for you or a house sitter.'],['Never lose a paint color','Brand, name, code and where the leftover can is.'],['Reminders that matter','Filters, detectors and warranties before they lapse.'],['Ask your house','"When was the water heater serviced?"'],['Hand it to the buyer','House facts go with the sale. Your personal details stay with you.']].map(([a,b])=>`<div class="card"><h3>${a}</h3><p style="margin:6px 0 0">${b}</p></div>`).join('')}</div>
  <h2 style="margin:28px 0 12px">Pricing</h2><div class="price"><div class="big">$39<span style="font-size:18px;font-weight:500"> a year per home</span></div><p>Free for 30 days. No card needed. Cancel any time, and export everything when you go.</p><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">Start free trial</a><p class="mute" style="font-size:13px;margin-bottom:0">Sample price for the prototype. Not decided.</p></div>
@@ -494,7 +514,7 @@ const SU={step:0,name:'',rooms:new Set(['Kitchen','Living room','Primary bedroom
 const STEPS=['Name','Rooms','Shutoffs','Panel','Paint','Done'];
 function shotInput(id,label,src){return `${src?`<img class="thumb" src="${src}" alt="">`:''}<label class="shotbtn"><input type="file" accept="image/*" capture="environment" data-shot="${id}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${src?'Retake photo':label}</label>`}
 R.setup=function(){const st=SU.step;const bar=`<div class="steps" aria-label="Step ${st+1} of ${STEPS.length}">${STEPS.map((x,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div><p class="mute" style="margin:0 0 6px;font-size:14px">Step ${st+1} of ${STEPS.length} · about 5 minutes total</p>`;
- const back=st>0&&st<5?`<button class="btn ghost" data-su="back">Back</button>`:'<span></span>';
+ const back=st>0&&st<5?`<button class="btn ghost" data-su="back">Back</button>`:st===0?`<a class="btn ghost" href="#start" style="display:inline-flex;align-items:center;text-decoration:none">Cancel</a>`:'<span></span>';
  const body=[
  ()=>`<h1>Let's set up your home</h1><p class="sub">Five quick steps. You can skip anything and come back later.</p><form class="f" onsubmit="return false"><label>What do you call your home?<input data-su-f="name" value="${esc(SU.name)}" placeholder="For example: Maple Street house"></label></form>
    <p class="mute" style="font-size:14px;margin-top:16px">We never ask for alarm codes, Wi-Fi passwords, lock codes or camera locations, and you shouldn't enter them anywhere.</p>`,

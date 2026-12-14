@@ -1,15 +1,34 @@
 // Data access. Backed by sample data for now; swaps to Supabase later behind the same functions.
-import { canView, type Home, type Section } from "./home";
+import { canView, completion, type Home, type Section } from "./home";
 import { SAMPLE_HOMES } from "./sample";
 
 export const DEMO_USER = "demo";
 
-export async function listHomes(userId: string): Promise<Pick<Home, "id" | "nickname">[]> {
-  return SAMPLE_HOMES.filter((h) => h.members.some((m) => m.userId === userId)).map(({ id, nickname }) => ({ id, nickname }));
+/** The homes a user belongs to, with how many of the basics are filled in, for the start screen. */
+export async function listHomes(
+  userId: string,
+): Promise<
+  { id: string; nickname: string; basicsDone: number; basicsTotal: number }[]
+> {
+  return SAMPLE_HOMES.filter((h) =>
+    h.members.some((m) => m.userId === userId && !m.revokedAt),
+  ).map((h) => {
+    const { items } = completion(h);
+    return {
+      id: h.id,
+      nickname: h.nickname,
+      basicsDone: items.filter((i) => i.done).length,
+      basicsTotal: items.length,
+    };
+  });
 }
 
 /** Returns the home only if the user may see the section; logs the view. */
-export async function getHomeSection(id: string, userId: string, section: Section): Promise<Home | null> {
+export async function getHomeSection(
+  id: string,
+  userId: string,
+  section: Section,
+): Promise<Home | null> {
   const h = SAMPLE_HOMES.find((x) => x.id === id);
   if (!h || !canView(h, userId, section)) return null;
   h.accessLog.push({ userId, action: `viewed ${section}`, at: new Date() });
