@@ -6,10 +6,8 @@ import EmergencyButtons from "@/components/EmergencyButtons";
 import HomeNav from "@/components/HomeNav";
 import { healthScore, reminders } from "@/lib/upkeep";
 import HealthCard from "@/components/HealthCard";
-import SearchBox from "@/components/SearchBox";
 import { DEMO_USER, getHomeSection } from "@/lib/data";
 import { canView, completion } from "@/lib/home";
-import { buildIndex } from "@/lib/search";
 
 export default function HomeOverview({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -42,8 +40,6 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
   const home = await getHomeSection(id, DEMO_USER, "shutoffs");
   if (!home) notFound();
   const may = (s: Parameters<typeof canView>[2]) => canView(home, DEMO_USER, s);
-  // The search index only holds sections this person may see.
-  const index = buildIndex(home).filter((e) => may(e.section));
   const open = !may("quirks") ? [] : home.quirks.filter((q) => q.status !== "fixed");
   const recent = !may("jobs")
     ? []
@@ -56,20 +52,6 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
       <HealthCard {...healthScore(home)} due={reminders(home)} homeId={home.id}>
         <MissingChips items={completion(home).items} />
       </HealthCard>
-
-      {/* Pinned on phones so search is always one tap away. */}
-      <div className="sticky top-0 z-10 -mx-4 mt-3 bg-background/95 px-4 py-2 backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:bg-transparent sm:p-0 dark:bg-slate-950/95 sm:dark:bg-transparent">
-        <SearchBox
-          index={index}
-          ask={{
-            appliances: may("appliances") ? home.appliances : [],
-            jobs: may("jobs") ? home.jobs : [],
-            breakers: may("electrical") ? home.breakers : [],
-            paints: may("paints") ? home.paints : [],
-            shutoffs: home.shutoffs,
-          }}
-        />
-      </div>
 
       <div className="mt-6">
         <EmergencyButtons

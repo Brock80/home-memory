@@ -11,7 +11,7 @@ export default function FindHome() {
       </Link>
       <h1 className="mt-4 text-3xl font-bold">Find a home</h1>
       <p className="mb-5 mt-2 opacity-70">
-        Type the address. You'll see your own homes, and homes whose owners chose to share Home Facts.
+        Type the address. You&apos;ll see your own homes, and homes whose owners chose to share Home Facts.
       </p>
       <AddressSearch />
     </main>
