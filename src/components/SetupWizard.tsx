@@ -89,7 +89,7 @@ export default function SetupWizard() {
         {STEPS.map((s, i) => (
           <span
             key={s}
-            className={`h-2 flex-1 rounded-full ${i <= step ? "bg-orange-500" : "bg-slate-200 dark:bg-slate-700"}`}
+            className={`h-2 flex-1 rounded-full ${i <= step ? "bg-brand" : "bg-slate-200 dark:bg-slate-700"}`}
           />
         ))}
       </div>
@@ -146,7 +146,7 @@ export default function SetupWizard() {
                   key={r}
                   onClick={() => toggle(r)}
                   aria-pressed={rooms.includes(r)}
-                  className={`min-h-11 rounded-full px-4 text-sm ${rooms.includes(r) ? "bg-orange-500 text-white" : "border border-slate-300 dark:border-slate-600"}`}
+                  className={`min-h-11 rounded-full px-4 text-sm ${rooms.includes(r) ? "bg-brand text-brand-ink" : "border border-slate-300 dark:border-slate-600"}`}
                 >
                   {r}
                 </button>
@@ -376,14 +376,14 @@ export default function SetupWizard() {
             </button>
           )}
           {step < 5 ? (
-            <button onClick={next} className="min-h-12 rounded-xl bg-orange-500 px-6 font-semibold text-white">
+            <button onClick={next} className="min-h-12 rounded-xl bg-brand px-6 font-semibold text-brand-ink">
               Next
             </button>
           ) : (
             <button
               onClick={finish}
               disabled={pending}
-              className="min-h-12 rounded-xl bg-orange-500 px-6 font-semibold text-white disabled:opacity-60"
+              className="min-h-12 rounded-xl bg-brand px-6 font-semibold text-brand-ink disabled:opacity-60"
             >
               {pending ? "Creating…" : "Go to my home"}
             </button>

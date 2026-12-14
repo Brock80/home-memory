@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
+/*
+ * Warm home palette. A paper-white ground and warm charcoal ink are easier on the eyes than pure
+ * white and black. Evergreen marks actions; terracotta is kept for the + button and alerts.
+ * Tailwind's slate scale is remapped to warm neutrals so every grey in the app warms up at once.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbf9f6;
+  --foreground: #2a2622;
+  --brand: #2e6b5e;
+  --brand-ink: #ffffff;
+  --brand-soft: #e6f0ec;
+  --accent: #c8573e;
+  --accent-ink: #ffffff;
+  --danger: #b5452f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #171513;
+    --foreground: #eee8e0;
+    --brand: #86c9b5;
+    --brand-ink: #10201b;
+    --brand-soft: #1c2e29;
+    --accent: #e98a72;
+    --accent-ink: #1f0f0a;
+    --danger: #f0a08c;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-outfit);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-slate-50: #faf7f2;
+  --color-slate-100: #f4efe8;
+  --color-slate-200: #e9e2d8;
+  --color-slate-300: #d6cdbf;
+  --color-slate-400: #a89e90;
+  --color-slate-500: #7e7468;
+  --color-slate-600: #5f574d;
+  --color-slate-700: #453f38;
+  --color-slate-800: #2a2622;
+  --color-slate-900: #211e1a;
+  --color-slate-950: #171513;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-outfit), var(--font-inter), sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+a {
+  text-underline-offset: 3px;
 }

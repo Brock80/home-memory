@@ -5,21 +5,21 @@ export default function Start() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10 text-center">
       <svg width="72" height="72" viewBox="0 0 30 30" aria-hidden="true" className="mx-auto">
-        <path d="M3 14 15 4l12 10v13H3z" fill="#ff6b4a" />
-        <path d="M15 4l12 10v13H15z" fill="#e0553a" />
-        <rect x="11" y="17" width="8" height="10" rx="1" fill="#0f4c4a" />
+        <path d="M3 14 15 4l12 10v13H3z" fill="#d96a50" />
+        <path d="M15 4l12 10v13H15z" fill="#bf553d" />
+        <rect x="11" y="17" width="8" height="10" rx="1" fill="#2e6b5e" />
       </svg>
       <h1 className="mb-10 mt-4 text-3xl font-bold">Home Memory</h1>
       <div className="grid gap-4">
         <Link
           href="/setup"
-          className="flex min-h-18 items-center justify-center rounded-2xl bg-orange-500 px-6 text-xl font-semibold text-white"
+          className="flex min-h-18 items-center justify-center rounded-2xl bg-brand px-6 text-xl font-semibold text-brand-ink"
         >
           Set up a home
         </Link>
         <Link
           href="/find"
-          className="flex min-h-18 items-center justify-center rounded-2xl border-2 border-teal-900 px-6 text-xl font-semibold text-teal-900 dark:border-teal-300 dark:text-teal-200"
+          className="flex min-h-18 items-center justify-center rounded-2xl border-2 border-brand px-6 text-xl font-semibold text-brand "
         >
           Review an existing home
         </Link>

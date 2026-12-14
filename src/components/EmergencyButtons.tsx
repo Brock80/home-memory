@@ -22,8 +22,11 @@ export default function EmergencyButtons({ shutoffs }: { shutoffs: (Shutoff & { 
   const current = shutoffs.find((s) => s.kind === open);
 
   return (
-    <section className="rounded-2xl bg-red-50 p-4 dark:bg-red-950/40" aria-labelledby="emg-h">
-      <h2 id="emg-h" className="text-lg font-bold text-red-800 dark:text-red-300">
+    <section
+      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+      aria-labelledby="emg-h"
+    >
+      <h2 id="emg-h" className="text-lg font-semibold">
         Shut off
       </h2>
       <div className="mt-2 grid grid-cols-3 gap-2">
@@ -35,7 +38,7 @@ export default function EmergencyButtons({ shutoffs }: { shutoffs: (Shutoff & { 
               onClick={() => setOpen(on ? null : s.kind)}
               aria-expanded={on}
               aria-controls="emg-detail"
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl font-semibold ${on ? "bg-red-700 text-white" : "bg-white text-red-800 dark:bg-slate-900 dark:text-red-300"}`}
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl font-semibold ${on ? "bg-danger text-white dark:text-slate-950" : "bg-slate-100 text-danger dark:bg-slate-800"}`}
             >
               <svg
                 aria-hidden="true"
@@ -54,7 +57,7 @@ export default function EmergencyButtons({ shutoffs }: { shutoffs: (Shutoff & { 
         })}
       </div>
       {current && (
-        <div id="emg-detail" className="mt-3 rounded-xl bg-white p-4 dark:bg-slate-900">
+        <div id="emg-detail" className="mt-3 rounded-xl bg-slate-100 p-4 dark:bg-slate-800">
           {current.photo && (
             // eslint-disable-next-line @next/next/no-img-element
             <img

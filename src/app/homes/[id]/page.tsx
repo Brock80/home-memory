@@ -44,7 +44,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
       </HealthCard>
 
       {/* Pinned on phones so search is always one tap away. */}
-      <div className="sticky top-0 z-10 -mx-4 mt-3 bg-white/95 px-4 py-2 backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:bg-transparent sm:p-0 dark:bg-slate-950/95 sm:dark:bg-transparent">
+      <div className="sticky top-0 z-10 -mx-4 mt-3 bg-background/95 px-4 py-2 backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:bg-transparent sm:p-0 dark:bg-slate-950/95 sm:dark:bg-transparent">
         <SearchBox
           index={index}
           ask={{

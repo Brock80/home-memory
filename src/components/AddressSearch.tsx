@@ -87,7 +87,7 @@ export default function AddressSearch() {
           }
         }}
         placeholder="Start typing the address"
-        className="min-h-15 w-full rounded-2xl border-2 border-slate-300 bg-white px-5 text-lg outline-none focus:border-orange-500 dark:border-slate-600 dark:bg-slate-900"
+        className="min-h-15 w-full rounded-2xl border-2 border-slate-300 bg-white px-5 text-lg outline-none focus:border-brand dark:border-slate-600 dark:bg-slate-900"
       />
 
       {shown.length > 0 && (
@@ -105,7 +105,7 @@ export default function AddressSearch() {
               aria-selected={i === active}
               onMouseEnter={() => setActive(i)}
               onClick={() => open(m)}
-              className={`flex min-h-16 cursor-pointer items-center gap-3 border-b border-slate-100 px-5 py-3 last:border-0 dark:border-slate-800 ${i === active ? "bg-orange-50 dark:bg-slate-800" : ""}`}
+              className={`flex min-h-16 cursor-pointer items-center gap-3 border-b border-slate-100 px-5 py-3 last:border-0 dark:border-slate-800 ${i === active ? "bg-brand-soft dark:bg-slate-800" : ""}`}
             >
               <svg
                 width="20"
@@ -132,12 +132,12 @@ export default function AddressSearch() {
       )}
 
       {q.trim() && searched === q.trim() && !shown.length && (
-        <div className="mt-3 rounded-2xl bg-slate-100 p-5 dark:bg-slate-800">
+        <div className="mt-3 rounded-2xl border border-slate-200 bg-white shadow-sm p-5 dark:border-slate-700 dark:bg-slate-900">
           <p className="font-semibold">No home of yours matches that address.</p>
           <p className="mt-1 opacity-70">Only homes you set up, or that someone shared with you, show up here.</p>
           <Link
             href="/setup"
-            className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-orange-500 px-5 font-semibold text-white"
+            className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-brand-ink"
           >
             Set up this home
           </Link>

@@ -45,7 +45,10 @@ async function Paint({ params }: { params: Promise<{ id: string }> }) {
 
       <div className="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]">
         {rooms.map((r) => (
-          <section key={r.room} className="overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
+          <section
+            key={r.room}
+            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
+          >
             {/* The room's colors side by side, like a paint chip. */}
             <div className="flex h-16">
               {r.paints.map((p, i) => (

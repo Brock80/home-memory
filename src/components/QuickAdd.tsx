@@ -117,7 +117,7 @@ export default function QuickAdd({
                 ? `Add ${OPTIONS.find((o) => o[0] === pageKind)![1].toLowerCase()}`
                 : "Add something"
           }
-          className="fixed bottom-24 right-5 z-20 flex h-15 w-15 items-center justify-center rounded-full bg-orange-500 text-4xl leading-none text-white shadow-lg sm:bottom-6"
+          className="fixed bottom-24 right-5 z-20 flex h-15 w-15 items-center justify-center rounded-full bg-accent text-4xl leading-none text-accent-ink shadow-lg sm:bottom-6"
         >
           +
         </button>
@@ -161,7 +161,7 @@ export default function QuickAdd({
                   <button
                     key={k}
                     onClick={() => show(k)}
-                    className="flex min-h-21 flex-col items-center justify-center gap-1 rounded-2xl bg-slate-100 p-2 font-semibold dark:bg-slate-800"
+                    className="flex min-h-21 flex-col items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-slate-50 p-2 font-semibold dark:border-slate-700 dark:bg-slate-800"
                   >
                     {label}
                     <span className="text-center text-sm font-normal opacity-70">{hint}</span>
@@ -454,7 +454,7 @@ export default function QuickAdd({
                 )}
                 <button
                   disabled={pending}
-                  className="min-h-12 rounded-xl bg-orange-500 font-semibold text-white disabled:opacity-60"
+                  className="min-h-12 rounded-xl bg-brand font-semibold text-brand-ink disabled:opacity-60"
                 >
                   {pending ? "Saving…" : "Save"}
                 </button>

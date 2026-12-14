@@ -43,7 +43,7 @@ async function Reminders({ params }: { params: Promise<{ id: string }> }) {
       </p>
       <HomeNav id={home.id} current="reminders" due={due.length} />
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl bg-slate-100 p-5 dark:bg-slate-800">
+        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 dark:border-slate-700 dark:bg-slate-900">
           <h2 className="text-xl font-bold">Needs attention</h2>
           {due.length === 0 && <p className="mt-2 opacity-70">Nothing due in the next 30 days.</p>}
           <ul>
@@ -84,7 +84,7 @@ async function Reminders({ params }: { params: Promise<{ id: string }> }) {
             ))}
           </ul>
         </section>
-        <section className="rounded-2xl bg-slate-100 p-5 dark:bg-slate-800">
+        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 dark:border-slate-700 dark:bg-slate-900">
           <h2 className="text-xl font-bold">Upkeep schedule</h2>
           <ul>
             {all.map((s, i) => (

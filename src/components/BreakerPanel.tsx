@@ -70,7 +70,7 @@ function Strip({
   };
 
   const name = slot.double ? `Breakers ${slot.position} and ${slot.position + 2}` : `Breaker ${slot.position}`;
-  const cls = `block w-full min-w-0 resize-none overflow-hidden border-0 border-b border-[#d9d0bb] bg-[#f7f2e6] p-2 text-[15px] leading-tight text-neutral-900 focus:bg-white focus:outline-3 focus:-outline-offset-3 focus:outline-orange-500 ${side === "r" ? "rounded-r-md text-right" : "rounded-l-md"}`;
+  const cls = `block w-full min-w-0 resize-none overflow-hidden border-0 border-b border-[#d9d0bb] bg-[#f7f2e6] p-2 text-[15px] leading-tight text-neutral-900 focus:bg-white focus:outline-3 focus:-outline-offset-3 focus:outline-brand ${side === "r" ? "rounded-r-md text-right" : "rounded-l-md"}`;
   return (
     <div className="relative min-w-0" style={style}>
       {canEdit ? (
@@ -158,7 +158,7 @@ function Options({
       >
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-bold">{double ? `Breakers ${n} and ${n + 2}` : `Breaker ${n}`}</h2>
-          <button onClick={onClose} className="min-h-11 rounded-xl bg-orange-500 px-5 font-semibold text-white">
+          <button onClick={onClose} className="min-h-11 rounded-xl bg-brand px-5 font-semibold text-brand-ink">
             Done
           </button>
         </div>
@@ -169,7 +169,7 @@ function Options({
               key={a}
               aria-pressed={amps === a}
               onClick={() => change({ amps: amps === a ? null : a })}
-              className={`min-h-12 min-w-14 rounded-xl border-2 text-lg font-bold ${amps === a ? "border-orange-500 bg-orange-500 text-white" : "border-slate-200 dark:border-slate-700"}`}
+              className={`min-h-12 min-w-14 rounded-xl border-2 text-lg font-bold ${amps === a ? "border-brand bg-brand text-brand-ink" : "border-slate-200 dark:border-slate-700"}`}
             >
               {a}
             </button>
@@ -182,7 +182,7 @@ function Options({
               type="checkbox"
               checked={double}
               onChange={(e) => change({ double: e.target.checked })}
-              className="mt-0.5 h-6 w-6 accent-orange-500"
+              className="mt-0.5 h-6 w-6 accent-brand"
             />
             <span>
               <b>Double breaker</b>
@@ -237,7 +237,7 @@ export default function BreakerPanel({
         onClick={() => setOpen(n)}
         style={{ gridRow, gridColumn: left ? 2 : 4 }}
         aria-label={`Breaker ${n}${b.double ? ` and ${n + 2}, double` : ""}${b.amps ? `, ${b.amps} amps` : ""}. Set amps`}
-        className="flex items-center justify-between gap-0.5 rounded-sm bg-[#1d2124] px-1.5 text-xs font-bold text-slate-100 shadow-[inset_0_0_0_2px_#2c3236] focus-visible:outline-3 focus-visible:outline-orange-500"
+        className="flex items-center justify-between gap-0.5 rounded-sm bg-[#1d2124] px-1.5 text-xs font-bold text-slate-100 shadow-[inset_0_0_0_2px_#2c3236] focus-visible:outline-3 focus-visible:outline-brand"
       >
         <span className="min-w-4 text-center leading-tight">
           {n}

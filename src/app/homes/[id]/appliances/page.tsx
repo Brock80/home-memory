@@ -41,7 +41,10 @@ async function Appliances({ params }: { params: Promise<{ id: string }> }) {
         {list.map((a, i) => {
           const w = warranty(a);
           return (
-            <article key={i} className="rounded-2xl bg-slate-100 p-5 dark:bg-slate-800">
+            <article
+              key={i}
+              className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 dark:border-slate-700 dark:bg-slate-900"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xl font-bold">{a.name}</h2>
                 {w.state !== "none" && (

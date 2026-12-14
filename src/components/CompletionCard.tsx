@@ -19,7 +19,8 @@ const ACTION: Record<CompletionItem["key"], AddKind | null> = {
 export default function MissingChips({ items }: { items: CompletionItem[] }) {
   const missing = items.filter((i) => !i.done);
   if (!missing.length) return null;
-  const cls = "flex min-h-10 flex-none items-center rounded-full bg-white px-4 text-sm dark:bg-slate-900";
+  const cls =
+    "flex min-h-10 flex-none items-center rounded-full border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900";
   return (
     <div className="-mx-1 mt-1 flex gap-2 overflow-x-auto px-1">
       {missing.map((i) => {

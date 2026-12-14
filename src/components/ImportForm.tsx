@@ -92,7 +92,7 @@ export default function ImportForm({ homeId }: { homeId: string }) {
                 else setNote(r.error);
               })
             }
-            className="min-h-12 rounded-xl bg-orange-500 px-5 font-semibold text-white disabled:opacity-50"
+            className="min-h-12 rounded-xl bg-brand px-5 font-semibold text-brand-ink disabled:opacity-50"
           >
             {pending ? "Importing…" : `Import ${good} appliance${good === 1 ? "" : "s"}`}
           </button>

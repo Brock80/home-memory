@@ -17,7 +17,7 @@ export default function DoneButton({
     <button
       onClick={() => start(async () => void (await markDoneAction(homeId, kind, index)))}
       disabled={pending}
-      className="min-h-11 flex-none rounded-xl bg-orange-500 px-4 font-semibold text-white disabled:opacity-60"
+      className="min-h-11 flex-none rounded-xl bg-brand px-4 font-semibold text-brand-ink disabled:opacity-60"
     >
       {pending ? "Saving…" : "Done"}
     </button>

@@ -15,7 +15,7 @@ export default function HomeNav({ id, current, due = 0 }: { id: string; current:
   const badge = (k: Tab) =>
     k === "reminders" && due > 0 ? (
       <span
-        className="absolute -top-1 left-1/2 ml-2 rounded-full bg-red-600 px-1.5 text-[11px] leading-[18px] font-bold text-white sm:static sm:ml-2"
+        className="absolute -top-1 left-1/2 ml-2 rounded-full bg-accent px-1.5 text-[11px] leading-[18px] font-bold text-accent-ink sm:static sm:ml-2"
         aria-label={`${due} due`}
       >
         {due}
@@ -34,7 +34,7 @@ export default function HomeNav({ id, current, due = 0 }: { id: string; current:
             key={k}
             href={`/homes/${id}${k ? `/${k}` : ""}`}
             aria-current={k === current ? "page" : undefined}
-            className={`flex min-h-11 items-center rounded-full px-4 text-sm font-medium ${k === current ? "bg-orange-500 text-white" : "bg-slate-100 dark:bg-slate-800"}`}
+            className={`flex min-h-11 items-center rounded-full px-4 text-sm font-medium ${k === current ? "bg-brand text-brand-ink" : "bg-slate-100 dark:bg-slate-800"}`}
           >
             {label}
             {badge(k)}
@@ -47,7 +47,7 @@ export default function HomeNav({ id, current, due = 0 }: { id: string; current:
             key={k}
             href={`/homes/${id}${k ? `/${k}` : ""}`}
             aria-current={k === current ? "page" : undefined}
-            className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium ${k === current ? "text-orange-600 dark:text-orange-400" : "opacity-70"}`}
+            className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium ${k === current ? "text-brand" : "opacity-70"}`}
           >
             <svg
               aria-hidden="true"

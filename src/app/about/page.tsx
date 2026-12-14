@@ -14,7 +14,7 @@ export const metadata = { title: "About Home Memory" };
 export default function About() {
   return (
     <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
-      <section className="rounded-3xl bg-teal-900 p-8 text-white sm:p-14">
+      <section className="rounded-3xl bg-[#24574c] p-8 text-white sm:p-14">
         <h1 className="max-w-[16ch] text-4xl font-bold leading-tight sm:text-5xl">
           The owner&apos;s manual your house never came with
         </h1>
@@ -24,7 +24,7 @@ export default function About() {
         </p>
         <Link
           href="/setup"
-          className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-orange-500 px-6 font-semibold text-white"
+          className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-brand px-6 font-semibold text-brand-ink"
         >
           Start free
         </Link>
@@ -32,14 +32,17 @@ export default function About() {
 
       <div className="mt-8 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))]">
         {FEATURES.map(([t, d]) => (
-          <div key={t} className="rounded-2xl bg-slate-100 p-5 dark:bg-slate-800">
+          <div
+            key={t}
+            className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 dark:border-slate-700 dark:bg-slate-900"
+          >
             <h3 className="font-bold">{t}</h3>
             <p className="mt-1">{d}</p>
           </div>
         ))}
       </div>
 
-      <section className="mt-10 max-w-md rounded-3xl border-2 border-orange-500 p-6">
+      <section className="mt-10 max-w-md rounded-3xl border-2 border-brand p-6">
         <h2 className="text-xl font-bold">Pricing</h2>
         <p className="mt-2 text-4xl font-bold">
           $39<span className="text-lg font-medium"> a year per home</span>
@@ -47,7 +50,7 @@ export default function About() {
         <p className="mt-2">Free for 30 days. No card needed. Cancel any time, and export everything when you go.</p>
         <Link
           href="/setup"
-          className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-orange-500 px-6 font-semibold text-white"
+          className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-brand px-6 font-semibold text-brand-ink"
         >
           Start free trial
         </Link>
