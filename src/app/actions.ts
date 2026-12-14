@@ -7,6 +7,7 @@ import type { CircuitItem, Job, PhotoKind, Quirk, Shutoff } from "@/lib/home";
 import {
   addBreaker,
   labelBreaker,
+  setBreaker,
   addAppliance,
   addCircuitItem,
   addJob,
@@ -174,6 +175,24 @@ export async function addBreakerAction(homeId: string): Promise<Result> {
     const n = addBreaker(h, DEMO_USER);
     refresh();
     return { ok: true, id: String(n) };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function setBreakerAction(
+  homeId: string,
+  position: number,
+  change: { amps?: number | null; double?: boolean },
+): Promise<Result> {
+  try {
+    const h = await getHomeForEdit(homeId);
+    if (!h) return { ok: false, error: "Home not found." };
+    const amps = change.amps === undefined || change.amps === null ? change.amps : Number(change.amps);
+    const double = change.double === undefined ? undefined : !!change.double;
+    setBreaker(h, DEMO_USER, Number(position), { amps, double });
+    refresh();
+    return { ok: true };
   } catch (e) {
     return fail(e);
   }

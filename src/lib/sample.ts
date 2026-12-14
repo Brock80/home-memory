@@ -1,15 +1,9 @@
 // Sample data only. Not a real home, address or person.
 import type { Breaker, Home } from "./home";
 
-const b = (
-  position: number,
-  amps: number,
-  label: string,
-  items: [string, Breaker["items"][number]["kind"], string, boolean?][],
-): Breaker => ({
+// Panels start blank, showing only the breaker numbers; the owner labels them.
+const b = (position: number, items: [string, Breaker["items"][number]["kind"], string, boolean?][]): Breaker => ({
   position,
-  amps,
-  label,
   items: items.map(([room, kind, description, grounded]) => ({
     room,
     kind,
@@ -110,48 +104,48 @@ export const SAMPLE_HOMES: Home[] = [
       location: "Basement, north wall behind the furnace",
     },
     breakers: [
-      b(1, 20, "Kitchen counters (left)", [
+      b(1, [
         ["Kitchen", "outlet", "Counter left of sink", true],
         ["Kitchen", "outlet", "Counter by stove", true],
       ]),
-      b(2, 20, "Kitchen counters (right)", [
+      b(2, [
         ["Kitchen", "outlet", "Island", true],
         ["Kitchen", "outlet", "Coffee corner", true],
       ]),
-      b(3, 15, "Living room", [
+      b(3, [
         ["Living room", "outlet", "TV wall", false],
         ["Living room", "outlet", "Couch side", false],
         ["Living room", "light", "Ceiling fan"],
       ]),
-      b(4, 20, "Dishwasher + disposal", [
+      b(4, [
         ["Kitchen", "appliance", "Dishwasher"],
         ["Kitchen", "appliance", "Disposal"],
       ]),
-      b(5, 15, "Bedrooms", [
+      b(5, [
         ["Primary bedroom", "outlet", "Both nightstands", false],
         ["Primary bedroom", "light", "Ceiling light"],
         ["Bedroom 2", "outlet", "Desk wall", false],
         ["Bedroom 2", "light", "Ceiling light"],
       ]),
-      b(6, 30, "Dryer (240V)", [["Basement", "appliance", "Clothes dryer"]]),
-      b(7, 20, "Bathroom GFCI", [
+      b(6, [["Basement", "appliance", "Clothes dryer"]]),
+      b(7, [
         ["Bathroom", "outlet", "Vanity GFCI", true],
         ["Exterior", "outlet", "Back porch (downstream of bath GFCI)", true],
       ]),
-      b(8, 30, "Dryer (240V)", []),
-      b(9, 15, "Basement + stairs", [
+      b(8, []),
+      b(9, [
         ["Basement", "light", "Stair light"],
         ["Basement", "outlet", "Workbench", true],
         ["Basement", "appliance", "Sump pump"],
       ]),
-      b(10, 40, "Range (240V)", [["Kitchen", "appliance", "Electric range"]]),
-      b(11, 20, "Garage", [
+      b(10, [["Kitchen", "appliance", "Electric range"]]),
+      b(11, [
         ["Garage", "outlet", "Freezer", true],
         ["Garage", "light", "Door opener + light"],
       ]),
-      b(12, 40, "Range (240V)", []),
-      b(13, 15, "Furnace", [["Basement", "appliance", "Gas furnace blower"]]),
-      b(14, 15, "Exterior lights", [
+      b(12, []),
+      b(13, [["Basement", "appliance", "Gas furnace blower"]]),
+      b(14, [
         ["Exterior", "light", "Front porch"],
         ["Exterior", "light", "Garage side flood"],
       ]),
@@ -327,22 +321,22 @@ export const SAMPLE_HOMES: Home[] = [
       location: "Laundry closet, behind the door",
     },
     breakers: [
-      b(1, 20, "Kitchen", [
+      b(1, [
         ["Kitchen", "outlet", "Counters (all)", true],
         ["Kitchen", "appliance", "Microwave"],
       ]),
-      b(2, 15, "Living + bedroom", [
+      b(2, [
         ["Living room", "outlet", "All outlets", true],
         ["Bedroom", "outlet", "All outlets", true],
         ["Living room", "light", "Ceiling"],
       ]),
-      b(3, 20, "Bathroom + patio GFCI", [
+      b(3, [
         ["Bathroom", "outlet", "Vanity GFCI", true],
         ["Patio", "outlet", "Patio outlet", true],
       ]),
-      b(4, 30, "Water heater (240V)", [["Laundry", "appliance", "Electric water heater"]]),
-      b(5, 20, "Washer", [["Laundry", "appliance", "Washer"]]),
-      b(6, 30, "Water heater (240V)", []),
+      b(4, [["Laundry", "appliance", "Electric water heater"]]),
+      b(5, [["Laundry", "appliance", "Washer"]]),
+      b(6, []),
     ],
     quirks: [],
     jobs: [],

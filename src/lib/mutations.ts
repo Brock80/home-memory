@@ -72,6 +72,41 @@ export function labelBreaker(h: Home, userId: string, position: number, label: s
   h.accessLog.push({ userId, action: `labeled breaker ${position}`, at: new Date() });
 }
 
+export const BREAKER_AMPS = [15, 20, 30, 40, 50] as const;
+
+/** Sets a breaker's amps (null clears it) and whether it is a double tied to the slot below it. */
+export function setBreaker(
+  h: Home,
+  userId: string,
+  position: number,
+  change: { amps?: number | null; double?: boolean },
+) {
+  assertCanEdit(h, userId);
+  const b = h.breakers.find((x) => x.position === position);
+  if (!b) throw new Error("That breaker doesn't exist.");
+  if (h.breakers.find((x) => x.position === position - 2)?.double)
+    throw new Error(`Breaker ${position} is part of the double above it.`);
+  if (change.amps !== undefined) {
+    if (change.amps !== null && !BREAKER_AMPS.includes(change.amps as (typeof BREAKER_AMPS)[number]))
+      throw new Error("Pick 15, 20, 30, 40 or 50 amps.");
+    b.amps = change.amps ?? undefined;
+  }
+  if (change.double !== undefined && change.double !== !!b.double) {
+    const below = h.breakers.find((x) => x.position === position + 2);
+    if (change.double) {
+      if (!below) throw new Error(`There is no breaker ${position + 2} to join with.`);
+      if (below.double) throw new Error(`Breaker ${position + 2} is already a double.`);
+      if (!b.label && below.label) b.label = below.label;
+    }
+    b.double = change.double || undefined;
+    h.accessLog.push({
+      userId,
+      action: `${change.double ? "joined" : "split"} breakers ${position} and ${position + 2}`,
+      at: new Date(),
+    });
+  }
+}
+
 /** Adds the next numbered breaker slot and returns its number. */
 export function addBreaker(h: Home, userId: string): number {
   assertCanEdit(h, userId);

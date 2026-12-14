@@ -15,7 +15,7 @@
 --ok:light-dark(#1d7a4f,#5fd39a);--warn:light-dark(#a35a00,#ffb562);--bad:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
 h1{font-size:clamp(30px,4vw,44px)}h2{font-size:22px}h3{font-size:17px}
@@ -175,18 +175,18 @@ form.add input,form.add select,form.add textarea{width:100%;padding:10px 12px;bo
 .sugg{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .sugg li{display:flex;gap:12px;align-items:center;min-height:64px;padding:12px 20px;border-bottom:1px solid var(--line);cursor:pointer}.sugg li:last-child{border:0}.sugg li.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}.sugg .a{display:block;font-size:18px}.sugg svg{flex:none;opacity:.5}
 nav.side a.cur{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;background:var(--side2);margin:6px 0 10px;opacity:1}nav.side a.cur span{font-weight:600}nav.side a.cur small{opacity:.7;font-size:12px}
-.ppanel{max-width:620px;margin:0 auto;background:#5b6469;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
-.ptop{display:flex;justify-content:center;color:#eef2f3;font-size:13px;font-weight:600;padding:4px 0 10px;letter-spacing:.04em}
-.prow{display:grid;grid-template-columns:minmax(0,1fr) 8px minmax(0,1fr);gap:6px;margin-bottom:6px}
-.spine{background:#2b3134;border-radius:3px}
-.slot{display:flex;align-items:center;gap:6px;background:#3a4246;border-radius:8px;padding:6px;min-height:52px;cursor:text}
-.slot.r{flex-direction:row-reverse}.slot.empty{background:transparent}
-.slot .num{flex:none;width:24px;text-align:center;font-weight:700;color:#fff;font-size:15px}
-.slot .sw{flex:none;width:22px;height:16px;border-radius:3px;background:#15191b;position:relative}.slot .sw::after{content:"";position:absolute;top:3px;left:3px;width:9px;height:10px;border-radius:2px;background:#d9dfe2}
-.slot.r .sw::after{left:auto;right:3px}
-.blab{flex:1;min-width:0;min-height:40px;border:0;border-radius:6px;background:#f4f6f7;color:#14191b;font:inherit;font-size:16px;line-height:1.25;padding:9px 10px;resize:none;overflow:hidden;display:block;box-sizing:border-box}
-@media(max-width:560px){.slot .sw{display:none}.slot{padding:5px;gap:4px}.slot .num{width:20px;font-size:14px}.blab{font-size:15px;padding:8px}}.slot.r .blab{text-align:right}
-.blab::placeholder{color:#7a868c;font-style:italic}.blab:focus{outline:3px solid var(--acc);outline-offset:1px}
+.ppanel{max-width:640px;margin:0 auto;background:#9aa1a5;border-radius:12px;padding:14px 10px;box-shadow:inset 0 0 0 3px #7d8589}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) 58px 10px 58px minmax(0,1fr);column-gap:0;row-gap:3px}
+.blab{min-width:0;border:0;border-bottom:1px solid #d9d0bb;background:#f7f2e6;color:#1d1d1d;font:inherit;font-size:15px;line-height:1.25;padding:8px;resize:none;overflow:hidden;display:block;box-sizing:border-box;font-family:inherit;border-radius:0;height:100%}
+.blab.l{border-radius:6px 0 0 6px}.blab.r{text-align:right;border-radius:0 6px 6px 0}
+.blab::placeholder{color:transparent}.blab:focus{outline:3px solid var(--acc);outline-offset:-3px;background:#fff}
+.pbrk{position:relative;display:flex;align-items:center;justify-content:space-between;gap:2px;border:0;background:#1d2124;color:#e8ecee;padding:0 6px;border-radius:3px;box-shadow:inset 0 0 0 2px #2c3236;cursor:pointer;font:inherit}
+.pbrk .pn{font-size:12px;font-weight:700;line-height:1.1;text-align:center;min-width:16px}.pbrk .pa{font-size:12px;font-weight:700;min-width:16px;text-align:center;color:#fff}
+.pbrk .ph{width:14px;height:24px;border-radius:2px;background:#e9ecee;box-shadow:0 2px 0 #9aa}
+.pbrk.dbl .ph{height:calc(100% - 22px);min-height:40px;width:16px}
+.pbrk:focus-visible{outline:3px solid var(--acc)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{min-width:56px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:700;font-size:17px}.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tog{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;cursor:pointer}.tog input{width:24px;height:24px;margin-top:2px;accent-color:var(--acc)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -281,6 +281,8 @@ const homes=[
 }];
 const T1=[/\b(alarm|security)\s+(code|pin)\b/i,/\b(wi-?fi|wireless|network)\b.{0,20}\b(password|pass|key)\b/i,/\bpassword\b|\bpasscode\b/i,/\b(lock|door|gate|garage|keypad)\s*(code|combo|combination|pin)\b/i,/\b(code|pin)\s*(is|:|=)\s*\S+/i,/\b(camera|sensor)s?\b.{0,30}\b(is|are|located|mounted|hidden|behind|above|in)\b/i,/\bsafe\b.{0,20}\b(is|located|hidden|behind|under|in)\b/i,/(?:\d[ -]?){13,19}/];
 const tier1={test:t=>T1.some(r=>r.test(t))};
+// Sample panels start blank, showing only the breaker numbers; the owner labels them.
+homes.forEach(h=>h.breakers.forEach(b=>{b.l='';b.a='';b.d=false}));
 const S={h:homes[0],brk:null,qf:'all',q:'',shut:null,room:null};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -329,15 +331,19 @@ overview(){const h=S.h;
  ${open.length?`<div class="row" style="justify-content:space-between;margin:26px 0 10px"><h2 style="margin:0">Open issues</h2>${open.length>3?`<a href="#quirks">See all ${open.length}</a>`:''}</div>${open.slice(0,3).map(q=>`<div class="card" style="margin-bottom:10px"><b>${esc(q.area)}</b> <span class="mute" style="font-size:14px">· ${q.s==='watch'?'watching':'open'}</span><p style="margin:4px 0 0">${esc(q.t)}</p></div>`).join('')}`:''}
 `;
 },
-electrical(){const h=S.h,bs=[...h.breakers].sort((a,b)=>a.n-b.n),rows=Math.ceil((bs.at(-1)?.n||0)/2);
- const lab=x=>x&&x.l!=='Not labeled yet'?x.l:'';
- const slot=(n,side)=>{const x=bs.find(b=>b.n===n);if(!x)return `<div class="slot ${side} empty"></div>`;
-  return `<label class="slot ${side}"><span class="num">${n}</span><span class="sw" aria-hidden="true"></span><textarea class="blab" data-bl="${n}" rows="1" placeholder="Add label" maxlength="40" enterkeyhint="done" aria-label="Breaker ${n} label">${esc(lab(x))}</textarea></label>`};
+electrical(){const h=S.h,by=new Map(h.breakers.map(b=>[b.n,b])),max=h.breakers.reduce((m,b)=>Math.max(m,b.n),0),rows=Math.ceil(max/2);
+ const lab=x=>x.l&&x.l!=='Not labeled yet'?x.l:'';
+ const covered=n=>by.get(n-2)?.d;
+ const cells=[];
+ for(let n=1;n<=max;n++){const x=by.get(n);if(!x||covered(n))continue;const L=n%2===1,row=Math.ceil(n/2),span=x.d?2:1,rr=`grid-row:${row} / span ${span}`;
+  const lab_=`<textarea class="blab ${L?'l':'r'}" style="${rr};grid-column:${L?1:5}" data-bl="${n}" rows="1" maxlength="40" enterkeyhint="done" aria-label="Breaker ${n}${x.d?` and ${n+2}`:''} label">${esc(lab(x))}</textarea>`;
+  const brk=`<button class="pbrk ${x.d?'dbl':''}" style="${rr};grid-column:${L?2:4}" data-bk="${n}" aria-label="Breaker ${n}${x.d?` and ${n+2}, double`:''}${x.a?`, ${x.a} amps`:''}. Set amps"><span class="pn">${n}${x.d?`<br>${n+2}`:''}</span><span class="ph"></span><span class="pa">${x.a||''}</span></button>`;
+  cells.push(lab_,brk)}
  return `<div class="top"><div><h1>Electrical panel</h1><p class="sub">${[h.panel.brand,h.panel.amps?h.panel.amps+'A main':'',h.panel.where].filter(Boolean).map(esc).join(' · ')}</p></div></div>
- <div class="ppanel"><div class="ptop"><span>Main ${h.panel.amps||''}A</span></div>
- ${Array.from({length:rows},(_,i)=>`<div class="prow">${slot(2*i+1,'l')}<span class="spine" aria-hidden="true"></span>${slot(2*i+2,'r')}</div>`).join('')}
- </div><p class="mute" style="font-size:14px;margin-top:12px;text-align:center">Tap a breaker to type what it controls. It saves on its own.</p>`;
+ <div class="ppanel"><div class="pgrid" style="grid-template-rows:repeat(${rows},minmax(46px,auto))">${cells.join('')}</div></div>
+ <p class="mute" style="font-size:14px;margin-top:12px;text-align:center">Type on the paper strip to label a breaker. Tap a breaker to set its amps or make it a double.</p>`;
 },
+
 
 quirks(){const h=S.h;const f=S.qf;const list=h.quirks.filter(q=>f==='all'||q.s===f);
  const lab={open:'Open',watch:'Watching',fixed:'Fixed'};
@@ -410,12 +416,20 @@ function render(){
  $('#tabs').innerHTML=tb.map(([k,l,d])=>`<a href="#${k}" class="${k===v||(k==='more'&&inMore)?'on':''}" style="position:relative">${k==='reminders'&&due(S.h).length?`<span class="tbadge">${due(S.h).length}</span>`:''}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${l}</a>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;S.h=homes.find(x=>x.id===b.dataset.open);S.brk=null;S.q='';S.shut=null;S.room=null;if(location.hash==='#overview')render();else location.hash='overview'});
-document.addEventListener('change',e=>{const n=e.target.dataset?.bl;if(!n)return;const x=S.h.breakers.find(b=>b.n===+n);if(!x)return;const v=e.target.value.trim();if(T1.some(re=>re.test(v))){e.target.value=x.l==='Not labeled yet'?'':x.l;toast("Don't enter codes or passwords here");return}x.l=v||'Not labeled yet';S.h.log.unshift([new Date().toLocaleString(),'You',`Labeled breaker ${n}`]);toast('Saved')});
+document.addEventListener('change',e=>{const n=e.target.dataset?.bl;if(!n)return;const x=S.h.breakers.find(b=>b.n===+n);if(!x)return;const v=e.target.value.trim();if(T1.some(re=>re.test(v))){e.target.value=x.l||'';toast("Don't enter codes or passwords here");return}x.l=v;S.h.log.unshift([new Date().toLocaleString(),'You',`Labeled breaker ${n}`]);toast('Saved')});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.bl){e.preventDefault();e.target.blur()}});
-const fitLabels=()=>document.querySelectorAll('.blab').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});
-document.addEventListener('input',e=>{if(e.target.classList?.contains('blab')){e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'}});
+const fitLabel=t=>{t.style.minHeight='0';t.style.minHeight=t.scrollHeight+'px'};const fitLabels=()=>document.querySelectorAll('.blab').forEach(fitLabel);
+document.addEventListener('input',e=>{if(e.target.classList?.contains('blab'))fitLabel(e.target)});
 addEventListener('resize',fitLabels);
-function addBreaker(){const h=S.h,n=(h.breakers.reduce((m,b)=>Math.max(m,b.n),0))+1;h.breakers.push({n,a:'',l:'Not labeled yet',it:[]});render();const i=document.querySelector(`[data-bl="${n}"]`);i?.scrollIntoView({block:'center'});i?.focus()}
+function brkSheet(n){const h=S.h,x=h.breakers.find(b=>b.n===n);if(!x)return;const nx=h.breakers.find(b=>b.n===n+2);const canD=nx&&!nx.d;
+ $('#sheet').innerHTML=`<div class="ov" data-sheet="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Breaker ${n}"><div class="row" style="justify-content:space-between"><h2>Breaker ${n}${x.d?` and ${n+2}`:''}</h2><button class="btn" data-sheet="close">Done</button></div>
+ <p style="margin:16px 0 8px;font-weight:600">Amps</p><div class="seg">${[15,20,30,40,50].map(a=>`<button data-amp="${a}" aria-pressed="${+x.a===a}" class="${+x.a===a?'on':''}">${a}</button>`).join('')}</div>
+ <p class="mute" style="font-size:14px;margin:6px 0 0">The number printed on the switch. Most are 15 or 20.</p>
+ ${canD||x.d?`<label class="tog"><input type="checkbox" data-dbl="${n}" ${x.d?'checked':''}><span><b>Double breaker</b><br><span class="mute" style="font-size:14px">Joins breakers ${n} and ${n+2} under one label. Used for a range, dryer, A/C or water heater.</span></span></label>`:''}</div></div>`}
+document.addEventListener('click',e=>{const k=e.target.closest('[data-bk]');if(k){brkSheet(+k.dataset.bk);return}
+ const a=e.target.closest('[data-amp]');if(a){const n=+$('#sheet [role=dialog]').getAttribute('aria-label').split(' ')[1];const x=S.h.breakers.find(b=>b.n===n);x.a=+x.a===+a.dataset.amp?'':+a.dataset.amp;brkSheet(n);render()}});
+document.addEventListener('change',e=>{const n=e.target.dataset?.dbl;if(!n)return;const h=S.h,x=h.breakers.find(b=>b.n===+n),y=h.breakers.find(b=>b.n===+n+2);x.d=e.target.checked;if(x.d&&!x.l&&y?.l){x.l=y.l}if(x.d&&y)y.a=x.a;S.h.log.unshift([new Date().toLocaleString(),'You',`${x.d?'Joined':'Split'} breakers ${n} and ${+n+2}`]);render();brkSheet(+n)});
+function addBreaker(){const h=S.h,n=(h.breakers.reduce((m,b)=>Math.max(m,b.n),0))+1;h.breakers.push({n,a:'',l:'',d:false,it:[]});render();const i=document.querySelector(`[data-bl="${n}"]`);i?.scrollIntoView({block:'center'});i?.focus()}
 document.addEventListener('input',e=>{if(e.target.id!=='addr')return;FQ.q=e.target.value;FQ.act=0;$('#fl').innerHTML=findList()});
 document.addEventListener('keydown',e=>{if(e.target.id!=='addr')return;const m=addrMatches(FQ.q);if(!m.length)return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();FQ.act=(FQ.act+(e.key==='ArrowDown'?1:-1)+m.length)%m.length;$('#fl').innerHTML=findList()}

@@ -3,6 +3,7 @@ import {
   addBreaker,
   addCircuitItem,
   labelBreaker,
+  setBreaker,
   addJob,
   addPaint,
   addPhoto,
@@ -191,5 +192,28 @@ describe("breaker labels", () => {
     expect(() => labelBreaker(h, "u1", 1, "alarm code 1234")).toThrow();
     expect(() => labelBreaker(h, "stranger", 1, "Kitchen")).toThrow(NotAllowedError);
     expect(() => labelBreaker(h, "u1", 9, "Kitchen")).toThrow();
+  });
+});
+
+describe("breaker amps and doubles", () => {
+  const fresh = () =>
+    createHome("u1", { nickname: "Test", rooms: ["Kitchen"], shutoffs: [], panel: { breakerCount: 6 } }, "t");
+  it("sets and clears amps, refuses odd ratings", () => {
+    const h = fresh();
+    setBreaker(h, "u1", 1, { amps: 20 });
+    expect(h.breakers[0].amps).toBe(20);
+    setBreaker(h, "u1", 1, { amps: null });
+    expect(h.breakers[0].amps).toBeUndefined();
+    expect(() => setBreaker(h, "u1", 1, { amps: 17 })).toThrow();
+  });
+  it("joins a breaker with the one below it, keeping one label", () => {
+    const h = fresh();
+    labelBreaker(h, "u1", 4, "Dryer");
+    setBreaker(h, "u1", 2, { double: true, amps: 30 });
+    expect(h.breakers[1]).toMatchObject({ double: true, amps: 30, label: "Dryer" });
+    expect(() => setBreaker(h, "u1", 4, { amps: 20 })).toThrow(/part of the double/);
+    expect(() => setBreaker(h, "u1", 5, { double: true })).toThrow(/no breaker 7/);
+    setBreaker(h, "u1", 2, { double: false });
+    expect(h.breakers[1].double).toBeUndefined();
   });
 });

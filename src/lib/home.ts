@@ -24,6 +24,8 @@ export interface Breaker {
   position: number;
   amps?: number;
   label?: string;
+  /** A double (two-pole) breaker: this slot is tied to the one below it (position + 2) under one label. */
+  double?: boolean;
   items: CircuitItem[];
 }
 export interface Quirk {

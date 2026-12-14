@@ -33,9 +33,13 @@ async function Electrical({ params }: { params: Promise<{ id: string }> }) {
       <div className="mt-6">
         <BreakerPanel
           homeId={home.id}
-          mainAmps={p?.mainAmps}
           canEdit={canEdit}
-          breakers={home.breakers.map((b) => ({ position: b.position, label: b.label }))}
+          breakers={home.breakers.map((b) => ({
+            position: b.position,
+            label: b.label,
+            amps: b.amps,
+            double: b.double,
+          }))}
         />
       </div>
     </>
