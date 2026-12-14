@@ -8,7 +8,7 @@ import { monthLabel, reminders, warranty } from "@/lib/upkeep";
 export default function AppliancesPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:pb-10">
-      <h1 className="text-3xl font-bold sm:text-4xl">Appliances & warranties</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">Appliances</h1>
       <Suspense fallback={<p className="opacity-60">Loading…</p>}>
         <Appliances params={params} />
       </Suspense>
@@ -34,11 +34,6 @@ async function Appliances({ params }: { params: Promise<{ id: string }> }) {
     <>
       <p className="mt-1 opacity-70">Model numbers, warranty dates and who to call, for everything that can break.</p>
       <HomeNav id={home.id} current="appliances" due={reminders(home).length} />
-      <p className="mt-4">
-        <Link href={`/homes/${home.id}/import`} className="underline">
-          Import from a spreadsheet
-        </Link>
-      </p>
       {list.length === 0 && (
         <p className="mt-6 opacity-70">No appliances yet. Tap + and choose Appliance or Scan a receipt.</p>
       )}
@@ -52,10 +47,10 @@ async function Appliances({ params }: { params: Promise<{ id: string }> }) {
                 {w.state !== "none" && (
                   <span className={`rounded-full px-3 text-sm font-semibold ${TAG[w.state]}`}>
                     {w.state === "ended"
-                      ? "Warranty ended"
+                      ? `Warranty ended ${w.label}`
                       : w.state === "ending"
                         ? `Warranty ends in ${w.days} days`
-                        : "Under warranty"}
+                        : `Warranty until ${w.label}`}
                   </span>
                 )}
               </div>
@@ -63,13 +58,6 @@ async function Appliances({ params }: { params: Promise<{ id: string }> }) {
               <p className="text-sm opacity-70">
                 {a.room}
                 {a.installedOn && ` · installed ${monthLabel(a.installedOn)}`}
-              </p>
-              <p className="mt-2 text-sm">
-                {w.state === "none"
-                  ? "No warranty recorded"
-                  : w.state === "ended"
-                    ? `Warranty ended ${w.label}`
-                    : `Warranty until ${w.label}`}
               </p>
               {a.serviceEveryMonths ? (
                 <p className="text-sm">
@@ -92,6 +80,13 @@ async function Appliances({ params }: { params: Promise<{ id: string }> }) {
           );
         })}
       </div>
+      <p className="mt-6 text-sm opacity-70">
+        Have a list already?{" "}
+        <Link href={`/homes/${home.id}/import`} className="underline">
+          Import a spreadsheet
+        </Link>
+        .
+      </p>
     </>
   );
 }

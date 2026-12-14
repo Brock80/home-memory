@@ -174,6 +174,7 @@ form.add input,form.add select,form.add textarea{width:100%;padding:10px 12px;bo
 .addr{width:100%;min-height:60px;border-radius:16px;border:2px solid var(--line);padding:0 20px;font:inherit;font-size:18px;background:var(--card);color:inherit;outline:none}.addr:focus{border-color:var(--acc)}
 .sugg{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .sugg li{display:flex;gap:12px;align-items:center;min-height:64px;padding:12px 20px;border-bottom:1px solid var(--line);cursor:pointer}.sugg li:last-child{border:0}.sugg li.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}.sugg .a{display:block;font-size:18px}.sugg svg{flex:none;opacity:.5}
+nav.side a.cur{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;background:var(--side2);margin:6px 0 10px;opacity:1}nav.side a.cur span{font-weight:600}nav.side a.cur small{opacity:.7;font-size:12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -272,17 +273,12 @@ const S={h:homes[0],brk:null,qf:'all',q:'',shut:null,room:null};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mo=d=>{const [y,m]=d.split('-');return new Date(+y,+m-1,1).toLocaleDateString(undefined,{month:'short',year:'numeric'})};
-const views=[
- ['overview','Home'],['electrical','Electrical panel'],['quirks','Quirks & open issues'],['work','Repairs & renovations'],['paint','Paint colors'],['appliances','Appliances & warranties'],['reminders','Reminders'],['emergency','Emergency shutoffs'],
- ['setup','Set up a home'],['g','Account'],['photos','Photos'],['import','Import a spreadsheet'],['welcome','Landing page'],['sharing','Sharing & access log'],['transfer','Transfer at sale'],['export','Export & delete']];
+const views=[['overview','Home'],['electrical','Electrical panel'],['paint','Paint colors'],['appliances','Appliances'],['quirks','Quirks & issues'],['work','Repairs & renovations'],['reminders','Reminders'],['photos','Photos'],['settings','Settings']];
 function nav(cur){
- const h=S.h;const cnt={reminders:due(h).length,appliances:(h.app||[]).length,quirks:h.quirks.filter(q=>q.s!=='fixed').length,work:h.work.length,paint:h.paint.length,electrical:h.breakers.length};
- $('#nav').innerHTML=$('#nav').firstElementChild.outerHTML+homeSel()+views.map(([k,l])=>k==='g'?`<div class="grp">${l}</div>`:`<a href="#${k}" class="${k===cur?'on':''}">${l}${cnt[k]?`<span class="badge">${cnt[k]}</span>`:''}</a>`).join('')+'<div class="sample">Sample homes and data. Nothing here is real.</div>';
+ const h=S.h,n=due(h).length,sub=['sharing','transfer','export','import'].includes(cur)?'settings':cur;
+ $('#nav').innerHTML=$('#nav').firstElementChild.outerHTML+`<a href="#start" class="cur" title="Switch home"><span>${esc(h.name)}</span><small>Switch</small></a>`+views.map(([k,l])=>`<a href="#${k}" class="${k===sub?'on':''}">${l}${k==='reminders'&&n?`<span class="badge">${n}</span>`:''}</a>`).join('')+'<div class="sample">Sample homes and data. Nothing here is real.</div>';
 }
-function top(title,sub){
- return `<div class="top"><div><h1>${title}</h1><p class="sub">${sub}</p></div>
- <label class="row"><span class="mute" style="font-size:14px">Home</span><select id="home">${homes.map(x=>`<option value="${x.id}" ${x===S.h?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div>`;
-}
+function top(title,sub){return `<div class="top"><div><h1>${title}</h1><p class="sub">${sub}</p></div></div>`}
 const GLOSS={GFCI:'A safety outlet with Test and Reset buttons. It cuts power fast if it senses a shock risk. If outlets downstream stop working, press Reset on it.','240V':'A double-size circuit for big appliances like a dryer or range. It uses two breaker slots tied together.'};
 const terms=t=>esc(t).replace(/GFCI|240V/g,w=>`<button type="button" class="term" data-term="${w}">${w}</button>`);
 const ALIAS={fridge:['refrigerator','freezer'],stove:['range','oven'],oven:['range','stove'],plug:['outlet'],socket:['outlet'],water:['plumb','sink','tub','drain','water heater'],leak:['damp','drain','water'],plumber:['plumbing','delta flow'],paint:['walls','trim','sheen']};
@@ -303,7 +299,7 @@ function find(q){
  return index(S.h).map(en=>{let sc=0;const ti=en.title.toLowerCase();for(const al of t){const k=al.findIndex(a=>en.text.includes(a));if(k<0)return null;sc+=(k===0?2:1)+(ti.includes(al[0])?2:0)+(ti.startsWith(al[0])?1:0)}return {en,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,20).map(x=>x.en);
 }
 function results(){
- if(!S.q.trim())return `<div class="hscroll" style="margin-top:8px"><span class="mute" style="align-self:center;font-size:14px">Try</span>${['Water shutoff','When was the water heater serviced?','Dishwasher warranty?','Bedroom paint'].map(x=>`<button class="chip" data-try="${x}" style="min-height:44px">${x}</button>`).join('')}</div>`;
+ if(!S.q.trim())return '';
  const r=find(S.q);const ans=isQ(S.q)?answer(S.q):null;
  return `${ans?`<div class="answer" aria-live="polite"><small>Answer from your records</small>${esc(ans)}</div>`:''}${!r.length&&ans?'':`<ul class="res" aria-live="polite">${r.length?r.map(x=>`<li><a href="${x.href}"><small>${x.sec}</small><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></a></li>`).join(''):`<li style="padding:14px 16px" class="mute">Nothing found for “${esc(S.q)}”. Try a room, an appliance or a company name.</li>`}</ul>`}`;
 }
@@ -312,18 +308,14 @@ overview(){const h=S.h;
  const open=h.quirks.filter(q=>q.s!=='fixed');
  const icon={'Water main':'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',Gas:'M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3 0-5 1-8z',Power:'M13 2 4 14h7l-1 8 9-12h-7z'};
  const cur=h.shut.find(x=>x.k===S.shut);
- return `<div class="top"><div><h1>${esc(h.name)}</h1></div></div>${healthCard()}${progress()}
+ return `<div class="top"><div><h1>${esc(h.name)}</h1></div></div>${healthCard()}
  <div class="pin"><div class="search"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
- <input id="q" type="search" autocomplete="off" placeholder="Search: dishwasher, water shutoff, bedroom paint…" aria-label="Search this home" value="${esc(S.q)}"></div>
+ <input id="q" type="search" autocomplete="off" placeholder="Search or ask: water shutoff, bedroom paint…" aria-label="Search this home" value="${esc(S.q)}"></div>
  <div id="qr">${results()}</div></div>
  <div class="shutbox" style="margin-top:18px"><h2>Shut off</h2><div class="sbtn">${h.shut.map(x=>`<button data-shut="${esc(x.k)}" class="${x.k===S.shut?'on':''}" aria-expanded="${x.k===S.shut}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${icon[x.k]||''}"/></svg>${x.k==='Water main'?'Water':esc(x.k)}</button>`).join('')}</div>
  ${cur?`<div class="sdet">${cur.photo?`<img class="thumb" src="${cur.photo}" alt="Photo of the ${esc(cur.k)} shutoff" style="margin-bottom:10px">`:''}${cur.where?esc(cur.where):'<span class="cross">Not filled in yet</span>'}${cur.k==='Gas'?'<p class="err" style="margin:8px 0 0">Smell gas? Get everyone outside first, then call 911 and the gas company.</p>':''}</div>`:''}</div>
- <div class="grid" style="margin-top:18px">
-  <a class="card tile" href="#electrical"><h2>Electrical panel</h2><p class="mute" style="margin:4px 0 0">${h.breakers.length} breakers · ${h.breakers.reduce((n,b)=>n+b.it.length,0)} outlets, lights and appliances</p></a>
-  <a class="card tile" href="#paint"><h2>Paint colors</h2><div class="dots">${h.paint.slice(0,8).map(p=>`<i style="background:${p.hex}"></i>`).join('')}</div><p class="mute" style="margin:4px 0 0">${h.paint.length} color${h.paint.length===1?'':'s'}</p></a>
- </div>
- ${open.length?`<h2 style="margin:26px 0 10px">Open issues</h2>${open.map(q=>`<div class="card" style="margin-bottom:10px"><b>${esc(q.area)}</b> <span class="mute" style="font-size:14px">· ${q.s==='watch'?'watching':'open'}</span><p style="margin:4px 0 0">${esc(q.t)}</p></div>`).join('')}`:''}
- ${h.work.length?`<h2 style="margin:26px 0 10px">Recent work</h2>${h.work.slice(0,3).map(w=>`<div class="card" style="margin-bottom:10px"><b>${esc(w.area)}</b> <span class="mute" style="font-size:14px">· ${w.k.toLowerCase()} · ${mo(w.d)}</span><p style="margin:4px 0 0">${esc(w.w)}</p><span class="mute" style="font-size:14px">${esc(w.co)}</span></div>`).join('')}`:''}`;
+ ${open.length?`<div class="row" style="justify-content:space-between;margin:26px 0 10px"><h2 style="margin:0">Open issues</h2>${open.length>3?`<a href="#quirks">See all ${open.length}</a>`:''}</div>${open.slice(0,3).map(q=>`<div class="card" style="margin-bottom:10px"><b>${esc(q.area)}</b> <span class="mute" style="font-size:14px">· ${q.s==='watch'?'watching':'open'}</span><p style="margin:4px 0 0">${esc(q.t)}</p></div>`).join('')}`:''}
+`;
 },
 electrical(){const h=S.h,b=S.brk;
  const sel=h.breakers.find(x=>x.n===b);
@@ -344,7 +336,7 @@ electrical(){const h=S.h,b=S.brk;
 },
 quirks(){const h=S.h;const f=S.qf;const list=h.quirks.filter(q=>f==='all'||q.s===f);
  const lab={open:'Open',watch:'Watching',fixed:'Fixed'};
- return top('Quirks & open issues','The odd things about this house that are not fixed yet, and what to watch for.')+
+ return top('Quirks & issues','The odd things about this house that are not fixed yet, and what to watch for.')+
  `<div class="row" style="margin-bottom:14px">${['all','open','watch','fixed'].map(k=>`<button class="chip ${f===k?'on':''}" data-qf="${k}">${k==='all'?'All':lab[k]}</button>`).join('')}</div>
  <div class="split"><div>${list.map(q=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><b>${esc(q.area)}</b><span class="pill ${q.s}">${lab[q.s]}</span></div><p style="margin:8px 0 4px">${esc(q.t)}</p><span class="mute" style="font-size:13px">Noted ${mo(q.d)}</span></div>`).join('')||'<p class="mute">None in this filter.</p>'}</div>
  <div class="card"><h2>Add a quirk</h2>
@@ -371,12 +363,15 @@ paint(){const h=S.h;
  <div class="swatches" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))">${rooms.map(x=>`<section class="pcard"><div class="strip">${x.ps.map(p=>`<i style="background:${p.hex}"></i>`).join('')}</div><h2>${esc(x.r)}</h2><ul>${x.ps.map(p=>`<li><details><summary><span class="dot" style="background:${p.hex}"></span><span><span class="mute" style="font-size:13px">${esc(p.surf)}</span><b style="display:block">${esc(p.nm)}</b><span style="font-size:14px">${esc(p.br)} · ${esc(p.code)} · ${esc(p.sh)}</span></span></summary><div class="more">Bought: ${esc(p.buy)}<br>Leftover paint: ${esc(p.left)}</div></details></li>`).join('')}</ul></section>`).join('')}</div>
  ${missing.length?`<p class="mute" style="margin-top:18px">No paint recorded yet for ${missing.map(esc).join(', ')}.</p>`:''}`;
 },
-more(){return `<div class="top"><div><h1>More</h1></div></div><label class="mute" style="font-size:14px">Switch home</label>${homeSel().replace('homesel','homesel ghostsel')}<p><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">Set up another home</a></p><div class="items" style="border:1px solid var(--line)">${views.filter(v=>!['g','overview','electrical','paint','reminders'].includes(v[0])).map(([k,l])=>`<li><a href="#${k}" style="color:inherit;min-height:44px;display:flex;align-items:center;flex:1">${l}</a><span class="mute">›</span></li>`).join('')}</div><p class="mute" style="margin-top:16px">Sample homes and data. Nothing here is real.</p>`},
+more(){return `<div class="top"><div><h1>More</h1></div></div><ul class="items" style="border:1px solid var(--line)">${views.filter(v=>!['overview','electrical','paint','reminders'].includes(v[0])).map(([k,l])=>`<li><a href="#${k}" style="color:inherit;min-height:52px;display:flex;align-items:center;flex:1;text-decoration:none">${l}</a><span class="mute">›</span></li>`).join('')}</ul>
+ <ul class="items" style="border:1px solid var(--line);margin-top:16px"><li><a href="#start" style="color:inherit;min-height:52px;display:flex;align-items:center;flex:1;text-decoration:none">Switch home</a><span class="mute">${esc(S.h.name)} ›</span></li></ul>`},
 emergency(){const h=S.h;
  return top('Emergency shutoffs','A one-screen page a guest or house sitter can read in seconds.')+
  `<div class="emg">Smell gas? Leave the house first, then call 911 and the gas company from outside.</div>
  ${h.shut.map(s=>`<div class="card shut" style="margin-bottom:12px"><div class="photo">Photo of the ${esc(s.k.toLowerCase())} shutoff</div><div><h2>${esc(s.k)}</h2><p style="margin:6px 0 0">${s.where?esc(s.where):'<span class="cross">Not filled in yet</span>'}</p></div></div>`).join('')}`;
 },
+settings(){const row=(k,l,d)=>`<li><a href="#${k}" style="color:inherit;min-height:64px;display:flex;flex-direction:column;justify-content:center;flex:1;text-decoration:none"><b style="font-weight:600">${l}</b><span class="mute" style="font-size:14px">${d}</span></a><span class="mute">›</span></li>`;
+ return `<div class="top"><div><h1>Settings</h1></div></div><ul class="items" style="border:1px solid var(--line)">${row('sharing','Sharing','Who can see this home, and the access log')}${row('transfer','Selling the home','Hand the record to the buyer')}${row('export','Export or delete','Download everything, or remove this home')}</ul>`},
 sharing(){const h=S.h;
  return top('Sharing & access log','Every person who can see this home, and what they looked at.')+
  `<div class="split"><div class="card"><h2>People with access</h2>${h.share.length?`<table class="stack"><thead><tr><th>Who</th><th>Access</th><th>Expires</th><th></th></tr></thead><tbody>${h.share.map((s,i)=>`<tr><td><b>${esc(s.who)}</b><br><span class="mute">${esc(s.role)}</span></td><td>${esc(s.r)}</td><td>${esc(s.x)}</td><td><button class="btn ghost" data-rm="${i}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Only you.</p>'}
@@ -401,7 +396,8 @@ function render(){
  let v=location.hash.slice(1);if(!R[v])v='start';
  $('.app').classList.toggle('bare',v==='start'||v==='find');
  setTimeout(()=>{if(v==='find')$('#addr')?.focus()});
- nav(v);$('#main').innerHTML=R[v]();
+ nav(v);const up={sharing:['settings','Settings'],transfer:['settings','Settings'],export:['settings','Settings'],import:['appliances','Appliances']}[v];
+ $('#main').innerHTML=(up?`<a href="#${up[0]}" class="mute" style="display:inline-flex;min-height:44px;align-items:center;text-decoration:none;font-size:16px">‹ ${up[1]}</a>`:'')+R[v]();
  const tb=[['overview','Home','M3 11 12 4l9 7v9h-6v-6H9v6H3z'],['electrical','Electrical','M13 2 4 14h7l-1 8 9-12h-7z'],['paint','Paint','M4 4h13v5H4zM17 6h3v6h-8v3'],['reminders','Reminders','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['more','More','M4 7h16M4 12h16M4 17h16']];
  const inMore=!['overview','electrical','paint','reminders'].includes(v);
  const fk=FABK[v];$('#fab').hidden=fk===undefined;$('#fab').dataset.k=fk||'';$('#fab').setAttribute('aria-label',fk?'Add '+ADD.find(a=>a[0]===fk)[1].toLowerCase():'Add something');
@@ -451,7 +447,7 @@ const days=d=>Math.round((d-TODAY)/864e5);
 const fmt=d=>d.toLocaleDateString('en-US',{month:'short',year:'numeric'});
 const thisYm=()=>`${TODAY.getFullYear()}-${String(TODAY.getMonth()+1).padStart(2,'0')}`;
 function wText(a){const e=ymDate(a.wEnd);if(!e)return 'No warranty recorded';const n=days(addMo(a.wEnd,1));return n<0?`Warranty ended ${fmt(e)}`:`Warranty until ${fmt(e)}`}
-function wTag(a){const e=ymDate(a.wEnd);if(!e)return '';const n=days(addMo(a.wEnd,1));return n<0?'<span class="tag bad">Warranty ended</span>':n<=90?`<span class="tag soon">Warranty ends in ${n} days</span>`:'<span class="tag ok">Under warranty</span>'}
+function wTag(a){const e=ymDate(a.wEnd);if(!e)return '';const n=days(addMo(a.wEnd,1));return n<0?`<span class="tag bad">Warranty ended ${fmt(e)}</span>`:n<=90?`<span class="tag soon">Warranty ends in ${n} days</span>`:`<span class="tag ok">Warranty until ${fmt(e)}</span>`}
 /** Everything with a schedule: home tasks and appliance service. */
 function schedule(h){return [...(h.tasks||[]).map((t,i)=>({title:t.t,every:t.every,last:t.last,ref:['task',i]})),...(h.app||[]).map((a,i)=>a.every?{title:`Service the ${a.nm.toLowerCase()}`,every:a.every,last:a.last,ref:['app',i],who:a.by,ph:a.ph}:null).filter(Boolean)]
  .map(x=>{const d=x.last?addMo(x.last,x.every):TODAY;return {...x,dueDate:d,n:days(d)}})}
@@ -464,18 +460,19 @@ function health(h){const c=checks(h),docs=c.filter(x=>x[1]).length/c.length;cons
 function healthCard(){const h=S.h,x=health(h),d=due(h).slice(0,3);const col=x.score>=80?'#16a34a':x.score>=60?'#f59e0b':'#dc2626';
  return `<div class="card health" style="margin-bottom:14px"><div class="ring" style="background:conic-gradient(${col} ${x.score*3.6}deg,var(--line) 0)" aria-label="Home health ${x.score} out of 100"><span>${x.score}</span></div>
  <div><b>Home health</b><div class="mini"><span>Records</span><div class="bar"><i style="width:${x.docs}%"></i></div><span>${x.docs}%</span></div><div class="mini"><span>Upkeep on time</span><div class="bar"><i style="width:${x.onTime}%"></i></div><span>${x.onTime}%</span></div>
- ${d.length?`<a href="#reminders" style="font-size:14px">${d.length===1?'1 thing needs':`${due(h).length} things need`} attention: ${esc(d[0].title.toLowerCase())}${d.length>1?'…':''}</a>`:'<span class="mute" style="font-size:14px">Nothing due this month.</span>'}</div></div>`}
+ ${d.length?`<a href="#reminders" style="font-size:14px">${d.length===1?'1 thing needs':`${due(h).length} things need`} attention: ${esc(d[0].title.toLowerCase())}${d.length>1?'…':''}</a>`:'<span class="mute" style="font-size:14px">Nothing due this month.</span>'}
+ ${(m=>m.length?`<div class="hscroll" style="margin-top:8px">${m.map(x=>`<button class="chip" style="min-height:40px" data-next="${x[2]}">+ ${x[0]}</button>`).join('')}</div>`:'')(checks(h).filter(x=>!x[1]))}</div></div>`}
 function dueTag(n){return n<0?`<span class="tag bad">${-n} days overdue</span>`:n===0?'<span class="tag soon">Due today</span>':`<span class="tag soon">Due in ${n} days</span>`}
 R.reminders=function(){const h=S.h,d=due(h),all=schedule(h).sort((a,b)=>a.n-b.n);
  return `<div class="top"><div><h1>Reminders</h1><p class="sub">Maintenance coming up and warranties about to end. In the real app these also arrive by email or phone notification.</p></div></div>
  <div class="split"><div class="card"><h2>Needs attention</h2>${d.length?d.map(x=>`<div class="rem"><div><b>${esc(x.title)}</b><br>${x.kind==='warranty'?`<span class="tag soon">Ends ${fmt(x.dueDate)}</span>`:dueTag(x.n)}${x.who?`<span class="mute" style="font-size:14px"> · ${esc(x.who)}${x.ph?' · '+esc(x.ph):''}</span>`:''}</div>${x.kind==='maint'?`<button class="btn" data-done="${x.ref.join(':')}">Done</button>`:`<a class="btn ghost" href="#appliances" style="display:inline-flex;align-items:center;text-decoration:none">View</a>`}</div>`).join(''):'<p class="mute">Nothing due in the next 30 days.</p>'}</div>
  <div class="card"><h2>Upkeep schedule</h2>${all.map(x=>`<div class="rem"><div><b>${esc(x.title)}</b><br><span class="mute" style="font-size:14px">Every ${x.every} months · last ${x.last?fmt(ymDate(x.last)):'never recorded'}</span></div>${x.n<0?'<span class="tag bad">Overdue</span>':`<span class="mute" style="font-size:14px">${fmt(x.dueDate)}</span>`}</div>`).join('')}</div></div>`};
 R.appliances=function(){const h=S.h,a=h.app||[];
- return `<div class="top"><div><h1>Appliances & warranties</h1><p class="sub">Model numbers, warranty dates and who to call, for everything that can break.</p></div></div>
+ return `<div class="top"><div><h1>Appliances</h1><p class="sub">Model numbers, warranty dates and who to call, for everything that can break.</p></div></div>
  ${a.length?`<div class="grid">${a.map((x,i)=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(x.nm)}</h2>${wTag(x)}</div><p style="margin:6px 0">${esc(x.br)} · ${esc(x.model)}<br><span class="mute">${esc(x.room)} · installed ${x.inst?fmt(ymDate(x.inst)):'date unknown'}</span></p>
-  <p style="margin:6px 0;font-size:14px">${wText(x)}</p>${x.every?`<p style="margin:6px 0;font-size:14px">Service every ${x.every} months · last ${x.last?fmt(ymDate(x.last)):'never recorded'}</p>`:''}
+  ${x.every?`<p style="margin:6px 0;font-size:14px">Service every ${x.every} months · last ${x.last?fmt(ymDate(x.last)):'never recorded'}</p>`:''}
   <p style="margin:10px 0 0"><b>Who to call:</b> ${esc(x.by||'Not recorded')}${x.ph?` · <a href="tel:${esc(x.ph)}">${esc(x.ph)}</a>`:''}</p>${x.receipt?`<img class="thumb" src="${x.receipt}" alt="Receipt" style="margin-top:10px;max-height:140px">`:''}</div>`).join('')}</div>`:'<p class="mute">No appliances yet. Tap + and choose Appliance or Scan a receipt.</p>'}
- <p class="mute" style="font-size:14px;margin-top:14px">Sample phone numbers use 555.</p>`};
+ <p class="mute" style="font-size:14px;margin-top:14px">Have a list already? <a href="#import">Import a spreadsheet</a>. Sample phone numbers use 555.</p>`};
 // ---------- ask in plain English ----------
 const STOP=new Set('when what who where which how is was were did does do the a an my of on in it i last time to for has have been our we me any'.split(' '));
 const isQ=q=>/\?\s*$/.test(q)||/^(when|what|who|where|which|how|is|did|does|do)\b/i.test(q.trim());

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Reminder } from "@/lib/upkeep";
 
 /** Home health: half records filled in, half upkeep on time. */
@@ -8,12 +9,15 @@ export default function HealthCard({
   onTime,
   due,
   homeId,
+  children,
 }: {
   score: number;
   records: number;
   onTime: number;
   due: Reminder[];
   homeId: string;
+  /** Extra content under the bars, such as the basics still missing. */
+  children?: ReactNode;
 }) {
   const color = score >= 80 ? "#16a34a" : score >= 60 ? "#f59e0b" : "#dc2626";
   const bar = (label: string, v: number) => (
@@ -51,6 +55,7 @@ export default function HealthCard({
         ) : (
           <span className="text-sm opacity-70">Nothing due this month.</span>
         )}
+        {children}
       </div>
     </section>
   );

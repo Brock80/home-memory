@@ -14,8 +14,6 @@ const LABEL: Record<SearchEntry["section"], string> = {
   appliances: "Appliance",
 };
 
-const EXAMPLES = ["Water shutoff", "When was the water heater serviced?", "Dishwasher warranty?", "Bedroom paint"];
-
 export default function SearchBox({ index, ask }: { index: SearchEntry[]; ask?: Askable }) {
   const [q, setQ] = useState("");
   const results = useMemo(() => search(index, q), [index, q]);
@@ -40,27 +38,12 @@ export default function SearchBox({ index, ask }: { index: SearchEntry[]; ask?: 
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search: dishwasher, water shutoff, bedroom paint…"
+          placeholder="Search or ask: water shutoff, bedroom paint…"
           autoComplete="off"
           enterKeyHint="search"
           className="h-14 w-full rounded-2xl border-2 border-slate-200 bg-white pl-12 pr-4 text-lg shadow-sm outline-none focus:border-orange-500 dark:border-slate-700 dark:bg-slate-900"
         />
       </div>
-
-      {!q.trim() && (
-        <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1">
-          <span className="flex-none self-center text-sm opacity-60">Try</span>
-          {EXAMPLES.map((x) => (
-            <button
-              key={x}
-              onClick={() => setQ(x)}
-              className="min-h-11 flex-none rounded-full bg-slate-100 px-4 text-sm dark:bg-slate-800"
-            >
-              {x}
-            </button>
-          ))}
-        </div>
-      )}
 
       {reply && (
         <div aria-live="polite" className="mt-3 rounded-2xl bg-teal-50 p-4 dark:bg-teal-950/50">

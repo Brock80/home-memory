@@ -23,10 +23,12 @@ export default function HomeNav({ id, current, due = 0 }: { id: string; current:
     ) : null;
   return (
     <>
-      <nav className="mt-3 hidden flex-wrap gap-2 sm:flex">
-        <Link href="/" className="flex min-h-11 items-center rounded-full px-3 text-sm underline">
-          All homes
+      {current === "" && (
+        <Link href="/" className="mt-1 inline-flex min-h-11 items-center text-sm underline opacity-70">
+          Switch home
         </Link>
+      )}
+      <nav className="mt-3 hidden flex-wrap gap-2 sm:flex">
         {TABS.map(([k, label]) => (
           <Link
             key={k}

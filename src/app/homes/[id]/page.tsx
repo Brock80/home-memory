@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import CompletionCard from "@/components/CompletionCard";
+import MissingChips from "@/components/CompletionCard";
 import EmergencyButtons from "@/components/EmergencyButtons";
 import HomeNav from "@/components/HomeNav";
 import { healthScore, reminders } from "@/lib/upkeep";
@@ -40,8 +39,9 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
     <>
       <h1 className="text-3xl font-bold sm:text-4xl">{home.nickname}</h1>
       <HomeNav id={home.id} current="" due={reminders(home).length} />
-      <HealthCard {...healthScore(home)} due={reminders(home)} homeId={home.id} />
-      <CompletionCard {...completion(home)} />
+      <HealthCard {...healthScore(home)} due={reminders(home)} homeId={home.id}>
+        <MissingChips items={completion(home).items} />
+      </HealthCard>
 
       {/* Pinned on phones so search is always one tap away. */}
       <div className="sticky top-0 z-10 -mx-4 mt-3 bg-white/95 px-4 py-2 backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:bg-transparent sm:p-0 dark:bg-slate-950/95 sm:dark:bg-transparent">
@@ -64,38 +64,6 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
             photo: home.photos?.find((p) => p.id === s.photoId)?.src,
           }))}
         />
-      </div>
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <Link
-          href={`/homes/${home.id}/electrical`}
-          className="rounded-2xl bg-slate-100 p-5 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
-        >
-          <h2 className="text-xl font-bold">Electrical panel</h2>
-          <p className="opacity-75">
-            {home.breakers.length} breakers · {home.breakers.reduce((n, b) => n + b.items.length, 0)} outlets, lights
-            and appliances
-          </p>
-        </Link>
-        <Link
-          href={`/homes/${home.id}/paint`}
-          className="rounded-2xl bg-slate-100 p-5 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
-        >
-          <h2 className="text-xl font-bold">Paint colors</h2>
-          <div className="mt-2 flex gap-1">
-            {home.paints.slice(0, 8).map((p, i) => (
-              <span
-                key={i}
-                title={p.colorName}
-                className="h-6 w-6 rounded-full border border-black/10"
-                style={{ background: p.hex ?? "#ccc" }}
-              />
-            ))}
-          </div>
-          <p className="mt-1 opacity-75">
-            {home.paints.length} color{home.paints.length === 1 ? "" : "s"}
-          </p>
-        </Link>
       </div>
 
       {open.length > 0 && (
