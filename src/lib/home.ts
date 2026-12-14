@@ -89,6 +89,31 @@ export interface Photo {
   src: string;
 }
 
+/** The parts of a home an owner can choose to show on the public Home Facts page. */
+export const FACT_SECTIONS = ["appliances", "paints", "jobs", "panel", "quirks"] as const;
+export type FactSection = (typeof FACT_SECTIONS)[number];
+
+/** Opt-in public summary. Nothing is public until the owner verifies the home and turns it on. */
+export interface Publication {
+  published: boolean;
+  verifiedAt?: Date;
+  show: Record<FactSection, boolean>;
+}
+export const defaultPublication = (): Publication => ({
+  published: false,
+  show: { appliances: true, paints: true, jobs: true, panel: true, quirks: false },
+});
+
+/** Someone who found the Home Facts page and asked the owner for more. */
+export interface AccessRequest {
+  id: string;
+  name: string;
+  message?: string;
+  at: Date;
+  status: "pending" | "approved" | "declined";
+  expiresAt?: Date;
+}
+
 export interface Home {
   id: string;
   nickname: string;
@@ -117,6 +142,8 @@ export interface Home {
   appliances?: Appliance[]; // tier 3 (receipt photos are tier 2)
   tasks?: UpkeepTask[];
   photos?: Photo[]; // tier 2: stripped of location and camera data on upload, never transferred
+  publication?: Publication;
+  accessRequests?: AccessRequest[];
   members: Membership[];
   accessLog: { userId: string; action: string; at: Date }[];
 }

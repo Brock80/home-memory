@@ -128,7 +128,8 @@ export default function SetupWizard() {
               />
             </Field>
             <p className="text-sm opacity-70">
-              Your address is kept apart from your home&apos;s details and is never searchable by anyone else.
+              Your address stays private. It only becomes searchable if you choose to publish Home Facts for buyers
+              later.
             </p>
             <p className="text-sm opacity-70">
               We never ask for alarm codes, Wi-Fi passwords, lock codes or camera locations, and you shouldn&apos;t

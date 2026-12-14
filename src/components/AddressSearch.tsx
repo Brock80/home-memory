@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { findMyHomeAction } from "@/app/actions";
-import type { AddressMatch } from "@/lib/address";
+import { findHomeAction } from "@/app/actions";
+import type { HomeMatch } from "@/lib/data";
 
 /** Bold the parts of the address that match what was typed. */
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -35,7 +35,7 @@ export default function AddressSearch() {
   const router = useRouter();
   const listId = useId();
   const [q, setQ] = useState("");
-  const [results, setResults] = useState<AddressMatch[]>([]);
+  const [results, setResults] = useState<HomeMatch[]>([]);
   const [active, setActive] = useState(0);
   const [searched, setSearched] = useState("");
   const seq = useRef(0);
@@ -45,7 +45,7 @@ export default function AddressSearch() {
     if (!query) return;
     const n = ++seq.current;
     const t = setTimeout(async () => {
-      const r = await findMyHomeAction(query);
+      const r = await findHomeAction(query);
       if (n !== seq.current) return; // a newer search has started
       setResults(r);
       setActive(0);
@@ -55,7 +55,7 @@ export default function AddressSearch() {
   }, [q]);
 
   const shown = q.trim() ? results : [];
-  const open = (m: AddressMatch) => router.push(`/homes/${m.id}`);
+  const open = (m: HomeMatch) => router.push(m.kind === "mine" ? `/homes/${m.id}` : `/facts/${m.id}`);
 
   return (
     <div>
@@ -124,7 +124,9 @@ export default function AddressSearch() {
                 <span className="block text-lg">
                   <Highlight text={m.address} query={q} />
                 </span>
-                <span className="text-sm opacity-60">{m.nickname}</span>
+                <span className="text-sm opacity-60">
+                  {m.kind === "mine" ? `Your home · ${m.nickname}` : "Home Facts shared by the owner"}
+                </span>
               </span>
             </li>
           ))}
@@ -133,8 +135,10 @@ export default function AddressSearch() {
 
       {q.trim() && searched === q.trim() && !shown.length && (
         <div className="mt-3 rounded-2xl border border-slate-200 bg-white shadow-sm p-5 dark:border-slate-700 dark:bg-slate-900">
-          <p className="font-semibold">No home of yours matches that address.</p>
-          <p className="mt-1 opacity-70">Only homes you set up, or that someone shared with you, show up here.</p>
+          <p className="font-semibold">No home found for that address.</p>
+          <p className="mt-1 opacity-70">
+            Type the street number and name. A home shows up if you set it up, or if its owner published Home Facts.
+          </p>
           <Link
             href="/setup"
             className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-brand-ink"

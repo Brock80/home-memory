@@ -1,11 +1,22 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { DEMO_USER, getHomeForEdit, saveNewHome, searchMyHomes } from "@/lib/data";
-import type { AddressMatch } from "@/lib/address";
+import {
+  DEMO_USER,
+  getHomeForEdit,
+  getHomeForVisitorRequest,
+  saveNewHome,
+  searchHomes,
+  type HomeMatch,
+} from "@/lib/data";
+import type { FactSection } from "@/lib/home";
 import type { CircuitItem, Job, PhotoKind, Quirk, Shutoff } from "@/lib/home";
 import {
   addBreaker,
+  requestAccess,
+  respondToRequest,
+  setPublication,
+  verifyOwnership,
   labelBreaker,
   setBreaker,
   addAppliance,
@@ -152,8 +163,8 @@ export async function importAppliancesAction(homeId: string, csv: string): Promi
   }
 }
 
-export async function findMyHomeAction(query: string): Promise<AddressMatch[]> {
-  return searchMyHomes(DEMO_USER, String(query ?? ""));
+export async function findHomeAction(query: string): Promise<HomeMatch[]> {
+  return searchHomes(DEMO_USER, String(query ?? ""));
 }
 
 export async function labelBreakerAction(homeId: string, position: number, label: string): Promise<Result> {
@@ -191,6 +202,57 @@ export async function setBreakerAction(
     const amps = change.amps === undefined || change.amps === null ? change.amps : Number(change.amps);
     const double = change.double === undefined ? undefined : !!change.double;
     setBreaker(h, DEMO_USER, Number(position), { amps, double });
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function verifyOwnershipAction(homeId: string): Promise<Result> {
+  try {
+    const h = await getHomeForEdit(homeId);
+    if (!h) return { ok: false, error: "Home not found." };
+    verifyOwnership(h, DEMO_USER);
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function setPublicationAction(
+  homeId: string,
+  change: { published?: boolean; show?: Partial<Record<FactSection, boolean>> },
+): Promise<Result> {
+  try {
+    const h = await getHomeForEdit(homeId);
+    if (!h) return { ok: false, error: "Home not found." };
+    setPublication(h, DEMO_USER, change);
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Open to anyone, but only for a published home. */
+export async function requestAccessAction(homeId: string, name: string, message: string): Promise<Result> {
+  try {
+    const h = await getHomeForVisitorRequest(homeId);
+    if (!h) return { ok: false, error: "This home isn't shared." };
+    requestAccess(h, { name: String(name ?? ""), message: String(message ?? "") });
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function respondRequestAction(homeId: string, requestId: string, approve: boolean): Promise<Result> {
+  try {
+    const h = await getHomeForEdit(homeId);
+    if (!h) return { ok: false, error: "Home not found." };
+    respondToRequest(h, DEMO_USER, String(requestId), !!approve);
     refresh();
     return { ok: true };
   } catch (e) {

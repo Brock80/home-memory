@@ -9,7 +9,7 @@ describe("address search", () => {
   it("matches as you type, by the start of each word", () => {
     expect(matchAddresses(SAMPLE_HOMES, "14 lark").map((m) => m.id)).toEqual(["larkspur"]);
     expect(matchAddresses(SAMPLE_HOMES, "cedar").map((m) => m.id)).toEqual(["cedar-row"]);
-    expect(matchAddresses(SAMPLE_HOMES, "or").length).toBe(2);
+    expect(matchAddresses(SAMPLE_HOMES, "or").length).toBe(3);
     expect(matchAddresses(SAMPLE_HOMES, "arkspur")).toEqual([]);
   });
   it("returns nothing for an empty box", () => {

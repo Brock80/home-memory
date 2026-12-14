@@ -286,6 +286,15 @@ const homes=[
 }];
 const T1=[/\b(alarm|security)\s+(code|pin)\b/i,/\b(wi-?fi|wireless|network)\b.{0,20}\b(password|pass|key)\b/i,/\bpassword\b|\bpasscode\b/i,/\b(lock|door|gate|garage|keypad)\s*(code|combo|combination|pin)\b/i,/\b(code|pin)\s*(is|:|=)\s*\S+/i,/\b(camera|sensor)s?\b.{0,30}\b(is|are|located|mounted|hidden|behind|above|in)\b/i,/\bsafe\b.{0,20}\b(is|located|hidden|behind|under|in)\b/i,/(?:\d[ -]?){13,19}/];
 const tier1={test:t=>T1.some(r=>r.test(t))};
+// Home Facts: an opt-in public summary. Off until the owner verifies the home and turns it on.
+homes.forEach(h=>{h.pub={on:false,ok:false,show:{app:true,paint:true,work:true,panel:true,quirks:false}};h.req=[]});
+// A home owned by someone else that is already published, so the buyer side can be tried.
+const others=[{id:'o1',name:'Maple Hollow cottage',addr:'22 Maple Hollow Rd, Fairview',built:1978,panel:{brand:'Square D',amps:150},
+ pub:{on:true,ok:true,show:{app:true,paint:true,work:true,panel:true,quirks:false}},req:[],
+ app:[{nm:'Water heater',br:'Rheem',inst:'2022-05',wEnd:'2028-05'},{nm:'Furnace',br:'Lennox',inst:'2019-10',wEnd:'2029-10'},{nm:'Dishwasher',br:'Whirlpool',inst:'2021-03',wEnd:'2023-03'}],
+ paint:[{room:'Living room',surf:'Walls',br:'Sherwin-Williams',nm:'Agreeable Gray',code:'SW 7029',sh:'Eggshell',hex:'#d1cbc1'},{room:'Kitchen',surf:'Cabinets',br:'Benjamin Moore',nm:'Simply White',code:'OC-117',sh:'Satin',hex:'#f1efe6'},{room:'Primary bedroom',surf:'Walls',br:'Behr',nm:'Cottage Gray',code:'N500-2',sh:'Matte',hex:'#c9ccc8'}],
+ work:[{d:'2024-06',k:'Repair',area:'Roof',w:'Replaced shingles on the south slope',co:'Ridgeline Roofing'},{d:'2023-08',k:'Renovation',area:'Kitchen',w:'New countertops and backsplash',co:'Fairview Kitchen & Bath'},{d:'2022-05',k:'Repair',area:'Basement',w:'Replaced the water heater',co:'Delta Flow Plumbing'}],
+ quirks:[{area:'Back door',t:'Sticks in humid weather.',s:'watch'}]}];
 // Sample panels start blank, showing only the breaker numbers; the owner labels them.
 homes.forEach(h=>{h.breakers.forEach(b=>{b.l='';b.a='';b.d=false});for(let n=h.breakers.length+1;n<=42;n++)h.breakers.push({n,a:'',l:'',d:false,it:[]})});
 const S={h:homes[0],brk:null,qf:'all',q:'',shut:null,room:null};
@@ -294,8 +303,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const mo=d=>{const [y,m]=d.split('-');return new Date(+y,+m-1,1).toLocaleDateString(undefined,{month:'short',year:'numeric'})};
 const views=[['overview','Home'],['electrical','Electrical panel'],['paint','Paint colors'],['appliances','Appliances'],['quirks','Quirks & issues'],['work','Repairs & renovations'],['reminders','Reminders'],['photos','Photos'],['settings','Settings']];
 function nav(cur){
- const h=S.h,n=due(h).length,sub=['sharing','transfer','export','import'].includes(cur)?'settings':cur;
- $('#nav').innerHTML=$('#nav').firstElementChild.outerHTML+`<a href="#start" class="cur" title="Switch home"><span>${esc(h.name)}</span><small>Switch</small></a>`+views.map(([k,l])=>`<a href="#${k}" class="${k===sub?'on':''}">${l}${k==='reminders'&&n?`<span class="badge">${n}</span>`:''}</a>`).join('')+'<div class="sample">Sample homes and data. Nothing here is real.</div>';
+ const h=S.h,n=due(h).length,sub=['sharing','transfer','export','import','publish'].includes(cur)?'settings':cur,pend=h.req.filter(x=>x.s==='pending').length;
+ $('#nav').innerHTML=$('#nav').firstElementChild.outerHTML+`<a href="#start" class="cur" title="Switch home"><span>${esc(h.name)}</span><small>Switch</small></a>`+views.map(([k,l])=>`<a href="#${k}" class="${k===sub?'on':''}">${l}${k==='reminders'&&n?`<span class="badge">${n}</span>`:''}${k==='settings'&&pend?`<span class="badge">${pend}</span>`:''}</a>`).join('')+'<div class="sample">Sample homes and data. Nothing here is real.</div>';
 }
 function top(title,sub){return `<div class="top"><div><h1>${title}</h1><p class="sub">${sub}</p></div></div>`}
 const GLOSS={GFCI:'A safety outlet with Test and Reset buttons. It cuts power fast if it senses a shock risk. If outlets downstream stop working, press Reset on it.','240V':'A double-size circuit for big appliances like a dryer or range. It uses two breaker slots tied together.'};
@@ -387,7 +396,7 @@ emergency(){const h=S.h;
  ${h.shut.map(s=>`<div class="card shut" style="margin-bottom:12px"><div class="photo">Photo of the ${esc(s.k.toLowerCase())} shutoff</div><div><h2>${esc(s.k)}</h2><p style="margin:6px 0 0">${s.where?esc(s.where):'<span class="cross">Not filled in yet</span>'}</p></div></div>`).join('')}`;
 },
 settings(){const row=(k,l,d)=>`<li><a href="#${k}" style="color:inherit;min-height:64px;display:flex;flex-direction:column;justify-content:center;flex:1;text-decoration:none"><b style="font-weight:600">${l}</b><span class="mute" style="font-size:14px">${d}</span></a><span class="mute">›</span></li>`;
- return `<div class="top"><div><h1>Settings</h1></div></div><ul class="items" style="border:1px solid var(--line)">${row('sharing','Sharing','Who can see this home, and the access log')}${row('transfer','Selling the home','Hand the record to the buyer')}${row('export','Export or delete','Download everything, or remove this home')}</ul>`},
+ return `<div class="top"><div><h1>Settings</h1></div></div><ul class="items" style="border:1px solid var(--line)">${row('publish','Home Facts for buyers',S.h.pub.on?'On. Buyers can find a summary by address.':'Off. Only you can see this home.')}${row('sharing','Sharing','Who can see this home, and the access log')}${row('transfer','Selling the home','Hand the record to the buyer')}${row('export','Export or delete','Download everything, or remove this home')}</ul>`},
 sharing(){const h=S.h;
  return top('Sharing & access log','Every person who can see this home, and what they looked at.')+
  `<div class="split"><div class="card"><h2>People with access</h2>${h.share.length?`<table class="stack"><thead><tr><th>Who</th><th>Access</th><th>Expires</th><th></th></tr></thead><tbody>${h.share.map((s,i)=>`<tr><td><b>${esc(s.who)}</b><br><span class="mute">${esc(s.role)}</span></td><td>${esc(s.r)}</td><td>${esc(s.x)}</td><td><button class="btn ghost" data-rm="${i}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Only you.</p>'}
@@ -408,19 +417,55 @@ export(){const h=S.h;
  `<div class="grid"><div class="card"><h2>Export</h2><p>Everything for ${esc(h.name)} as JSON plus CSV sheets, with photos in a folder.</p><button class="btn" id="exp">Copy JSON</button> <span id="expm" class="mute"></span></div>
  <div class="card"><h2>Delete this home</h2><p>Removes the whole record and its photos. This cannot be undone.</p><button class="btn ghost" style="color:var(--bad);border-color:var(--bad)" id="del">Delete…</button><p class="mute" id="delm" hidden>In the real app this asks you to type the home's name. Disabled in the prototype.</p></div></div>`;
 }};
+
+// ---------- Home Facts (opt-in public summary) ----------
+const factsHome=()=>[...homes,...others].find(x=>x.id===S.fid);
+const PUBSEC=[['app','Appliances','appliances and warranty dates',h=>(h.app||[]).length],['paint','Paint colors','brand, color and code per room',h=>h.paint.length],['work','Repairs & renovations','what was done, when, and which company',h=>h.work.length],['panel','Electrical panel','brand and size only, never the breaker map',h=>h.panel?1:0],['quirks','Quirks & open issues','off unless you turn it on',h=>h.quirks.length]];
+R.facts=function(){const h=factsHome(),mineHome=homes.includes(h);
+ if(!h||(!h.pub.on&&!mineHome))return `<div class="start"><h1>Nothing published here</h1><p>The owner hasn't shared Home Facts for this address.</p><p><a class="btn" href="#find" style="display:inline-flex;align-items:center;text-decoration:none">Back to search</a></p></div>`;
+ const sh=h.pub.show,preview=mineHome&&!h.pub.on;
+ if(h.pub.on&&!(S.flog||(S.flog=new Set())).has(h.id)){S.flog.add(h.id);h.log=h.log||[];h.log.unshift([new Date().toLocaleString(),'Someone using search','Viewed Home Facts'])}
+ const sec=(t,body)=>`<div class="card" style="margin-bottom:12px"><h2 style="margin-bottom:8px">${t}</h2>${body}</div>`;
+ const rowx=(a,b)=>`<li style="display:block;padding:10px 0;border-top:1px solid var(--line)"><b>${a}</b><br><span class="mute">${b}</span></li>`;
+ const ul=x=>`<ul class="items" style="margin:0;border:0;background:none">${x}</ul>`;
+ const wt=a=>{const e=ymDate(a.wEnd);if(!e)return '';const n=days(addMo(a.wEnd,1));return n<0?`Warranty ended ${fmt(e)}`:`Warranty until ${fmt(e)}`};
+ return `<div class="start facts" style="text-align:left;margin-top:2vh;max-width:720px"><a href="#${mineHome?'publish':'find'}" class="mute" style="font-size:18px;text-decoration:none;display:inline-flex;min-height:44px;align-items:center">‹ ${mineHome?'Back to settings':'Back to search'}</a>
+ ${preview?`<div class="card" style="background:var(--accSoft);margin:8px 0"><b>Preview.</b> Only you can see this. Turn on Home Facts to make it public.</div>`:''}
+ <h1 style="margin-top:8px">${esc(h.addr||'Home Facts')}</h1><p class="sub" style="margin:6px 0 18px">Home Facts · written by the owner${h.built?` · built ${h.built}`:''}. Not an inspection or a guarantee.</p>
+ ${sh.app&&(h.app||[]).length?sec('Appliances',ul(h.app.map(a=>rowx(esc(a.nm),`${esc(a.br||'')}${a.inst?` · installed ${mo(a.inst)}`:''}${wt(a)?` · ${wt(a)}`:''}`)).join(''))):''}
+ ${sh.paint&&h.paint.length?sec('Paint colors',ul(h.paint.map(x=>rowx(`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(x.hex||'#ccc')};border:1px solid var(--line);vertical-align:-2px;margin-right:8px"></span>${esc(x.room)}${x.surf?` · ${esc(x.surf)}`:''}`,`${esc(x.br)} ${esc(x.nm||'')}${x.code?` · ${esc(x.code)}`:''}${x.sh?` · ${esc(x.sh)}`:''}`)).join(''))):''}
+ ${sh.work&&h.work.length?sec('Repairs & renovations',ul([...h.work].sort((a,b)=>b.d.localeCompare(a.d)).map(w=>rowx(`${esc(w.area||'')} · ${esc(w.w)}`,`${w.k} · ${mo(w.d)}${w.co?` · ${esc(w.co)}`:''}`)).join(''))):''}
+ ${sh.panel&&h.panel?sec('Electrical panel',`<p style="margin:0">${esc(h.panel.brand)}${h.panel.amps?`, ${h.panel.amps}A main`:''}</p>`):''}
+ ${sh.quirks&&h.quirks.length?sec('Owner notes',ul(h.quirks.map(q=>rowx(esc(q.area),esc(q.t))).join(''))):''}
+ <div class="card" id="reqbox" style="margin-top:18px;border:2px solid var(--acc)"><h2>Want the full picture?</h2><p class="mute" style="margin:6px 0 12px">Photos, the breaker map and receipts stay private. You can ask the owner for more. If they approve, you get read-only access that expires in 14 days.</p>
+ <form class="f" id="reqf" data-h="${h.id}"><label>Your name<input name="n" required maxlength="60" autocomplete="name"></label><label>What would you like to see? (optional)<input name="m" maxlength="200" placeholder="For example: panel photos, repair receipts"></label>
+ <p class="warn">Don't enter codes, passwords or card numbers.</p><p class="err" id="reqerr" hidden></p><button class="btn">Send request</button>
+ <p class="mute" style="font-size:13px;margin:4px 0 0">In the real app you sign in first, so the owner knows who is asking.</p></form></div>
+ <p class="mute" style="font-size:12px;margin-top:20px">Sample data. Nothing here is real.</p></div>`};
+R.publish=function(){const h=S.h,P=h.pub,pend=h.req.filter(x=>x.s==='pending');
+ const sw=(id,on,label,sub,dis)=>`<label class="tog" style="margin-top:0;${dis?'opacity:.5':''}"><input type="checkbox" data-pubsw="${id}" ${on?'checked':''} ${dis?'disabled':''}><span><b>${label}</b><br><span class="mute" style="font-size:14px">${sub}</span></span></label>`;
+ return top('Home Facts','A short public summary that buyers can find by address. You choose what is in it, and you can turn it off at any time.')+
+ (!P.ok?`<div class="card" style="margin-bottom:14px"><h2>First, confirm you own this home</h2><p class="mute" style="margin:6px 0 12px">The real app mails a one-time code to the address and asks for a deed, then waits a short time before anything goes public. In this prototype, tap the button to pretend that is done.</p><button class="btn" data-pub="verify">Simulate verification</button></div>`:`<p class="tag ok" style="display:inline-block;margin:0 0 12px">Ownership verified</p>`)+
+ `<div class="card" style="margin-bottom:14px">${sw('on',P.on,'Show Home Facts to buyers',h.addr?`Anyone who types <b>${esc(h.addr)}</b> can see the summary below.`:'Add a street address first. Edit it in setup.',!P.ok||!h.addr)}</div>
+ <div class="card" style="margin-bottom:14px"><h2>What buyers see</h2><div class="grid" style="margin-top:10px;gap:10px">${PUBSEC.map(([k,l,d,c])=>sw(k,P.show[k],`${l} (${c(h)})`,d,!c(h))).join('')}</div>
+ <p class="mute" style="font-size:14px;margin:12px 0 0"><b>Never public:</b> photos, floor plans, breaker labels, receipts, costs, your contact details, and where leftover paint is kept. We never collect alarm codes, Wi-Fi passwords or lock codes.</p>
+ <p style="margin:12px 0 0"><a class="btn ghost" href="#facts=${h.id}" style="display:inline-flex;align-items:center;text-decoration:none">Preview as a buyer</a></p></div>
+ <div class="card"><h2>Requests for full details${pend.length?` (${pend.length})`:''}</h2>${h.req.length?`<ul class="items" style="margin:8px 0 0;border:0;background:none">${h.req.map((x,i)=>`<li style="display:block;padding:12px 0"><b>${esc(x.n)}</b> <span class="mute">· ${esc(x.at)}</span>${x.m?`<br>${esc(x.m)}`:''}<br>${x.s==='pending'?`<span class="row" style="margin-top:8px"><button class="btn" data-pub="ok" data-i="${i}">Approve for 14 days</button><button class="btn ghost" data-pub="no" data-i="${i}">Decline</button></span>`:`<span class="tag ${x.s==='ok'?'ok':'bad'}" style="margin-top:6px;display:inline-block">${x.s==='ok'?'Approved, read-only until '+x.until:'Declined'}</span>`}</li>`).join('')}</ul>`:'<p class="mute">No requests yet. When someone asks, you will see them here.</p>'}</div>`;
+};
+
 function render(){
- let v=location.hash.slice(1);if(!R[v])v='start';
- $('.app').classList.toggle('bare',v==='start'||v==='find');
+ let v=location.hash.slice(1);if(v.startsWith('facts=')){S.fid=v.slice(6);v='facts'}if(!R[v])v='start';
+ $('.app').classList.toggle('bare',v==='start'||v==='find'||v==='facts');
  setTimeout(()=>{if(v==='find')$('#addr')?.focus()});
  if(v==='electrical'){fitLabels();requestAnimationFrame(fitLabels);document.fonts?.ready.then(fitLabels)}
- nav(v);const up={sharing:['settings','Settings'],transfer:['settings','Settings'],export:['settings','Settings'],import:['appliances','Appliances']}[v];
+ nav(v);const up={sharing:['settings','Settings'],transfer:['settings','Settings'],export:['settings','Settings'],publish:['settings','Settings'],import:['appliances','Appliances']}[v];
  $('#main').innerHTML=(up?`<a href="#${up[0]}" class="mute" style="display:inline-flex;min-height:44px;align-items:center;text-decoration:none;font-size:16px">‹ ${up[1]}</a>`:'')+R[v]();
  const tb=[['overview','Home','M3 11 12 4l9 7v9h-6v-6H9v6H3z'],['electrical','Electrical','M13 2 4 14h7l-1 8 9-12h-7z'],['paint','Paint','M4 4h13v5H4zM17 6h3v6h-8v3'],['reminders','Reminders','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['more','More','M4 7h16M4 12h16M4 17h16']];
  const inMore=!['overview','electrical','paint','reminders'].includes(v);
  const fk=FABK[v];$('#fab').hidden=fk===undefined;$('#fab').dataset.k=fk||'';$('#fab').setAttribute('aria-label',fk==='breaker'?'Add a breaker':fk?'Add '+ADD.find(a=>a[0]===fk)[1].toLowerCase():'Add something');
  $('#tabs').innerHTML=tb.map(([k,l,d])=>`<a href="#${k}" class="${k===v||(k==='more'&&inMore)?'on':''}" style="position:relative">${k==='reminders'&&due(S.h).length?`<span class="tbadge">${due(S.h).length}</span>`:''}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${l}</a>`).join('');
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;S.h=homes.find(x=>x.id===b.dataset.open);S.brk=null;S.q='';S.shut=null;S.room=null;if(location.hash==='#overview')render();else location.hash='overview'});
+document.addEventListener('click',e=>{const f=e.target.closest('[data-facts]');if(f){location.hash='facts='+f.dataset.facts;return}const b=e.target.closest('[data-open]');if(!b)return;S.h=homes.find(x=>x.id===b.dataset.open);S.brk=null;S.q='';S.shut=null;S.room=null;if(location.hash==='#overview')render();else location.hash='overview'});
 document.addEventListener('change',e=>{const n=e.target.dataset?.bl;if(!n)return;const x=S.h.breakers.find(b=>b.n===+n);if(!x)return;const v=e.target.value.trim();if(T1.some(re=>re.test(v))){e.target.value=x.l||'';toast("Don't enter codes or passwords here");return}x.l=v;S.h.log.unshift([new Date().toLocaleString(),'You',`Labeled breaker ${n}`]);toast('Saved')});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.bl){e.preventDefault();e.target.blur()}});
 const fitLabel=t=>{t.style.minHeight='0';t.style.minHeight=t.scrollHeight+'px'};const fitLabels=()=>document.querySelectorAll('.blab').forEach(fitLabel);
@@ -435,6 +480,18 @@ document.addEventListener('click',e=>{const k=e.target.closest('[data-bk]');if(k
  const a=e.target.closest('[data-amp]');if(a){const n=+$('#sheet [role=dialog]').getAttribute('aria-label').split(' ')[1];const x=S.h.breakers.find(b=>b.n===n);x.a=+x.a===+a.dataset.amp?'':+a.dataset.amp;brkSheet(n);render()}});
 document.addEventListener('change',e=>{const n=e.target.dataset?.dbl;if(!n)return;const h=S.h,x=h.breakers.find(b=>b.n===+n),y=h.breakers.find(b=>b.n===+n+2);x.d=e.target.checked;if(x.d&&!x.l&&y?.l){x.l=y.l}if(x.d&&y)y.a=x.a;S.h.log.unshift([new Date().toLocaleString(),'You',`${x.d?'Joined':'Split'} breakers ${n} and ${+n+2}`]);render();brkSheet(+n)});
 function addBreaker(){const h=S.h,n=(h.breakers.reduce((m,b)=>Math.max(m,b.n),0))+1;h.breakers.push({n,a:'',l:'',d:false,it:[]});render();const i=document.querySelector(`[data-bl="${n}"]`);i?.scrollIntoView({block:'center'});i?.focus()}
+document.addEventListener('change',e=>{const k=e.target.dataset?.pubsw;if(!k)return;const h=S.h,P=h.pub,on=e.target.checked,now=new Date().toLocaleString();
+ if(k==='on'){if(on&&!(P.ok&&h.addr))return;P.on=on;h.log.unshift([now,'You',on?'Published Home Facts':'Turned off Home Facts'])}else{P.show[k]=on;h.log.unshift([now,'You',`${on?'Showed':'Hid'} ${k} in Home Facts`])}render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pub]');if(!b)return;const h=S.h,P=h.pub;
+ if(b.dataset.pub==='verify'){P.ok=true;h.log.unshift([new Date().toLocaleString(),'You','Verified ownership'])}
+ else{const x=h.req[+b.dataset.i];if(!x)return;if(b.dataset.pub==='ok'){x.s='ok';const d=new Date(Date.now()+14*864e5);x.until=d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}else x.s='no';h.log.unshift([new Date().toLocaleString(),'You',`${b.dataset.pub==='ok'?'Approved':'Declined'} a request from ${x.n}`])}
+ render()});
+document.addEventListener('submit',e=>{if(e.target.id!=='reqf')return;e.preventDefault();const f=new FormData(e.target),n=String(f.get('n')||'').trim(),m=String(f.get('m')||'').trim(),h=factsHome(),er=$('#reqerr');
+ if(!n){er.textContent='Please add your name.';er.hidden=false;return}
+ if(tier1.test(n)||tier1.test(m)){er.textContent="That looks like a code or password. Please remove it before sending.";er.hidden=false;return}
+ if(h.req.filter(x=>x.s==='pending').length>=10){er.textContent='This owner has a lot of waiting requests. Please try again later.';er.hidden=false;return}
+ h.req.push({n,m,s:'pending',at:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})});
+ $('#reqbox').innerHTML='<h2>Request sent</h2><p class="mute" style="margin:6px 0 0">The owner will review it. If they approve, you get read-only access that expires in 14 days.</p>'});
 document.addEventListener('input',e=>{if(e.target.id!=='addr')return;FQ.q=e.target.value;FQ.act=0;$('#fl').innerHTML=findList()});
 document.addEventListener('keydown',e=>{if(e.target.id!=='addr')return;const m=addrMatches(FQ.q);if(!m.length)return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();FQ.act=(FQ.act+(e.key==='ArrowDown'?1:-1)+m.length)%m.length;$('#fl').innerHTML=findList()}
@@ -534,14 +591,20 @@ R.start=function(){return `<div class="start"><svg width="72" height="72" viewBo
  <p class="mute" style="margin-top:48px;font-size:12px">Prototype with sample data only.</p></div>`};
 const addrWords=s=>s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 function addrMatches(q){const t=addrWords(q);if(!t.length)return[];
- return homes.filter(h=>{const w=addrWords((h.addr||'')+' '+h.name);return t.every(x=>w.some(y=>y.startsWith(x)))}).sort((a,b)=>((a.addr||'').toLowerCase().startsWith(q.trim().toLowerCase())?0:1)-((b.addr||'').toLowerCase().startsWith(q.trim().toLowerCase())?0:1)).slice(0,8)}
+ const hit=w=>t.every(x=>w.some(y=>y.startsWith(x)));
+ const mine=homes.filter(h=>hit(addrWords((h.addr||'')+' '+h.name))).map(h=>({h,kind:'mine'}));
+ // Public lookups need a street number and a few letters, so nobody can browse or scrape every address.
+ const canPub=q.trim().length>=5&&/\d/.test(q);
+ const pub=canPub?others.filter(o=>o.pub.on&&hit(addrWords(o.addr))).map(h=>({h,kind:'public'})):[];
+ const lead=x=>(x.h.addr||'').toLowerCase().startsWith(q.trim().toLowerCase())?0:1;
+ return [...mine,...pub].sort((a,b)=>lead(a)-lead(b)).slice(0,8)}
 function hl(text,q){const t=addrWords(q);return text.split(/(\s+|,)/).map(p=>{const x=t.find(x=>p.toLowerCase().startsWith(x));return x?`<b>${esc(p.slice(0,x.length))}</b>${esc(p.slice(x.length))}`:esc(p)}).join('')}
 let FQ={q:'',act:0};
 function findList(){const q=FQ.q,m=addrMatches(q);if(!q.trim())return'';
- if(!m.length)return `<div class="card" style="margin-top:12px"><p style="margin:0;font-weight:600">No home of yours matches that address.</p><p class="mute" style="margin:6px 0 12px">Only homes you set up, or that someone shared with you, show up here.</p><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">Set up this home</a></div>`;
- return `<ul class="sugg" role="listbox" id="sugg" aria-label="Matching homes">${m.map((h,i)=>`<li role="option" id="sg${i}" aria-selected="${i===FQ.act}" data-open="${h.id}" class="${i===FQ.act?'on':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><span class="a">${hl(h.addr||'No address saved',q)}</span><span class="mute" style="font-size:14px">${esc(h.name)}</span></span></li>`).join('')}</ul>`}
+ if(!m.length)return `<div class="card" style="margin-top:12px"><p style="margin:0;font-weight:600">No home found for that address.</p><p class="mute" style="margin:6px 0 12px">Type the street number and name. A home shows up if you set it up, or if its owner published Home Facts.</p><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">Set up this home</a></div>`;
+ return `<ul class="sugg" role="listbox" id="sugg" aria-label="Matching homes">${m.map(({h,kind},i)=>`<li role="option" id="sg${i}" aria-selected="${i===FQ.act}" ${kind==='mine'?`data-open="${h.id}"`:`data-facts="${h.id}"`} class="${i===FQ.act?'on':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><span class="a">${hl(h.addr||'No address saved',q)}</span><span class="mute" style="font-size:14px">${kind==='mine'?`Your home · ${esc(h.name)}`:'Home Facts shared by the owner'}</span></span></li>`).join('')}</ul>`}
 R.find=function(){return `<div class="start" style="text-align:left;margin-top:2vh"><a href="#start" class="mute" style="font-size:18px;text-decoration:none;display:inline-flex;min-height:44px;align-items:center">‹ Back</a>
- <h1>Find your home</h1><p style="font-size:16px">Type the address. Only homes you own or that were shared with you show up.</p>
+ <h1>Find your home</h1><p style="font-size:16px">Type the address. You'll see your own homes, and homes whose owners chose to share Home Facts.</p>
  <input id="addr" class="addr" role="combobox" aria-controls="sugg" aria-label="Address" autocomplete="off" placeholder="Start typing the address" value="${esc(FQ.q)}"><div id="fl">${findList()}</div></div>`};
 R.welcome=function(){return `<div class="hero"><h1>The owner's manual your house never came with</h1><p>Breaker map, shutoffs, paint colors, appliances and every repair, in one private place. Set it up on your computer, look it up on your phone.</p><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px">Start free</a></div>
  <div class="grid" style="margin-top:20px">${[['Find any breaker','Pick the room, tap the outlet, see the breaker.'],['Shutoffs in one tap','Water, gas and power, with photos, for you or a house sitter.'],['Never lose a paint color','Brand, name, code and where the leftover can is.'],['Reminders that matter','Filters, detectors and warranties before they lapse.'],['Ask your house','"When was the water heater serviced?"'],['Hand it to the buyer','House facts go with the sale. Your personal details stay with you.']].map(([a,b])=>`<div class="card"><h3>${a}</h3><p style="margin:6px 0 0">${b}</p></div>`).join('')}</div>
@@ -563,7 +626,7 @@ R.setup=function(){const st=SU.step;const bar=`<div class="steps" aria-label="St
  const back=st>0&&st<5?`<button class="btn ghost" data-su="back">Back</button>`:st===0?`<a class="btn ghost" href="#start" style="display:inline-flex;align-items:center;text-decoration:none">Cancel</a>`:'<span></span>';
  const body=[
  ()=>`<h1>Let's set up your home</h1><p class="sub">Five quick steps. You can skip anything and come back later.</p><form class="f" onsubmit="return false"><label>What do you call your home?<input data-su-f="name" value="${esc(SU.name)}" placeholder="For example: Maple Street house"></label><label>Street address and city (optional)<input data-su-f="addr" value="${esc(SU.addr||'')}" autocomplete="street-address" placeholder="So you can find it again later"></label></form>
-   <p class="mute" style="font-size:14px;margin-top:16px">Your address is kept apart from your home's details and is never searchable by anyone else.</p>
+   <p class="mute" style="font-size:14px;margin-top:16px">Your address stays private. It only becomes searchable if you choose to publish Home Facts for buyers later.</p>
    <p class="mute" style="font-size:14px;margin-top:16px">We never ask for alarm codes, Wi-Fi passwords, lock codes or camera locations, and you shouldn't enter them anywhere.</p>`,
  ()=>`<h1>Which rooms do you have?</h1><p class="sub">Tap to add or remove.</p><div class="chips" style="margin-top:12px">${[...new Set([...ROOMS,...SU.rooms])].map(r=>`<button class="chip ${SU.rooms.has(r)?'on':''}" data-suroom="${esc(r)}" style="min-height:44px">${esc(r)}</button>`).join('')}</div>
    <form class="f" id="suroomf"><label>Another room<span class="row"><input data-su-f="extra" value="${esc(SU.extra)}" placeholder="Sunroom, workshop…" style="flex:1"><button class="btn ghost">Add</button></span></label></form>`,

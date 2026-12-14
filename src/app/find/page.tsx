@@ -9,8 +9,10 @@ export default function FindHome() {
       <Link href="/" className="inline-flex min-h-11 items-center text-lg opacity-70">
         ‹ Back
       </Link>
-      <h1 className="mt-4 text-3xl font-bold">Find your home</h1>
-      <p className="mb-5 mt-2 opacity-70">Type the address. Only homes you own or that were shared with you show up.</p>
+      <h1 className="mt-4 text-3xl font-bold">Find a home</h1>
+      <p className="mb-5 mt-2 opacity-70">
+        Type the address. You'll see your own homes, and homes whose owners chose to share Home Facts.
+      </p>
       <AddressSearch />
     </main>
   );

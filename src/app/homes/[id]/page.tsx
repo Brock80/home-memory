@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import MissingChips from "@/components/CompletionCard";
@@ -16,8 +17,21 @@ export default function HomeOverview({ params }: { params: Promise<{ id: string 
       <Suspense fallback={<p className="opacity-60">Loading…</p>}>
         <Overview params={params} />
       </Suspense>
+      <Suspense fallback={null}>
+        <PublishLink params={params} />
+      </Suspense>
       <p className="mt-8 text-sm opacity-60">Sample data only.</p>
     </main>
+  );
+}
+
+// A quiet link to the owner's Home Facts settings.
+async function PublishLink({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return (
+    <Link href={`/homes/${id}/publish`} className="mt-8 inline-flex min-h-11 items-center text-sm underline opacity-70">
+      Home Facts for buyers ›
+    </Link>
   );
 }
 

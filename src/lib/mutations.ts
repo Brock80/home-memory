@@ -1,6 +1,19 @@
 // Every change to a home goes through here: permission check, then tier 1 scan, then the write.
 import { assertCleanNote, assertNoTier1Fields, Tier1Error } from "./tiers";
-import type { Appliance, CircuitItem, Home, Job, Paint, Photo, PhotoKind, Quirk, Shutoff } from "./home";
+import {
+  defaultPublication,
+  FACT_SECTIONS,
+  type Appliance,
+  type CircuitItem,
+  type FactSection,
+  type Home,
+  type Job,
+  type Paint,
+  type Photo,
+  type PhotoKind,
+  type Quirk,
+  type Shutoff,
+} from "./home";
 import { DEFAULT_TASKS } from "./upkeep";
 
 export class NotAllowedError extends Error {}
@@ -59,6 +72,72 @@ export function addCircuitItem(h: Home, userId: string, breaker: number, item: C
   if (!b) throw new Error("That breaker doesn't exist.");
   b.items.push({ ...item });
   if (!b.label) b.label = item.room;
+}
+
+function assertOwner(h: Home, userId: string) {
+  if (!h.members.some((m) => m.userId === userId && m.role === "owner" && !m.revokedAt))
+    throw new NotAllowedError("Only the owner can do that.");
+}
+
+/** Prototype stand-in for the real check: a one-time code mailed to the address, plus a deed. */
+export function verifyOwnership(h: Home, userId: string, now = new Date()) {
+  assertOwner(h, userId);
+  const p = (h.publication ??= defaultPublication());
+  p.verifiedAt = now;
+  h.accessLog.push({ userId, action: "verified ownership", at: now });
+}
+
+/** Turns Home Facts on or off, and chooses which sections are shown. Publishing needs a verified owner and an address. */
+export function setPublication(
+  h: Home,
+  userId: string,
+  change: { published?: boolean; show?: Partial<Record<FactSection, boolean>> },
+  now = new Date(),
+) {
+  assertOwner(h, userId);
+  const p = (h.publication ??= defaultPublication());
+  for (const k of FACT_SECTIONS) if (typeof change.show?.[k] === "boolean") p.show[k] = change.show[k]!;
+  if (change.published !== undefined) {
+    if (change.published) {
+      if (!p.verifiedAt) throw new Error("Confirm you own this home first.");
+      if (!h.address?.line1) throw new Error("Add a street address first.");
+    }
+    p.published = change.published;
+    h.accessLog.push({ userId, action: change.published ? "published Home Facts" : "turned off Home Facts", at: now });
+  }
+}
+
+/** A stranger asks the owner for more than the public summary. No sign-in yet, so only a name and a short note. */
+export function requestAccess(h: Home, input: { name: string; message?: string }, now = new Date()): string {
+  if (!h.publication?.published || !h.publication.verifiedAt) throw new Error("This home isn't shared.");
+  const name = req(input.name, "Your name").slice(0, 60);
+  const message = input.message?.trim().slice(0, 200) || undefined;
+  clean({ name, message });
+  const list = (h.accessRequests ??= []);
+  if (list.filter((r) => r.status === "pending").length >= 10)
+    throw new Error("This owner has a lot of waiting requests. Please try again later.");
+  const rid = id();
+  list.push({ id: rid, name, message, at: now, status: "pending" });
+  return rid;
+}
+
+/** The owner answers a request. Approval is read-only and expires in 14 days. */
+export function respondToRequest(h: Home, userId: string, requestId: string, approve: boolean, now = new Date()) {
+  assertOwner(h, userId);
+  const r = h.accessRequests?.find((x) => x.id === requestId);
+  if (!r || r.status !== "pending") throw new Error("That request is no longer waiting.");
+  r.status = approve ? "approved" : "declined";
+  if (approve) {
+    r.expiresAt = new Date(now.getTime() + 14 * 864e5);
+    h.members.push({
+      userId: `visitor-${r.id}`,
+      role: "guest",
+      sections: ["appliances", "jobs", "paints", "quirks", "shutoffs"], // never the breaker map
+      canEdit: false,
+      expiresAt: r.expiresAt,
+    });
+  }
+  h.accessLog.push({ userId, action: `${approve ? "approved" : "declined"} a request from ${r.name}`, at: now });
 }
 
 /** Sets what a breaker controls, as typed next to it on the panel. An empty label clears it. */
@@ -241,6 +320,8 @@ export function createHome(userId: string, input: NewHome, newId: string = id())
     photos: [],
     appliances: [],
     tasks: DEFAULT_TASKS.map((t) => ({ ...t })),
+    publication: defaultPublication(),
+    accessRequests: [],
     members: [{ userId, role: "owner", sections: [], canEdit: true }],
     accessLog: [{ userId, action: "created home", at: new Date() }],
   };
