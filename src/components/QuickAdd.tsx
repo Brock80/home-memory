@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
-import { quickAdd } from "@/app/actions";
+import { addBreakerAction, quickAdd } from "@/app/actions";
+import { focusBreakerWhenShown } from "./BreakerPanel";
 import { cleanPhoto } from "@/lib/photo";
 import { Field, inputCls, PAINT_BRANDS, PhotoButton, SHEENS, SURFACES, TIER1_WARNING, Two } from "./ui";
 
@@ -21,9 +22,9 @@ const OPTIONS: [AddKind, string, string][] = [
  * What the + button adds on each page of a home. Only the home page offers the full menu;
  * pages with nothing to add (reminders, import) hide the button.
  */
-const PAGE_KIND: Record<string, AddKind | null> = {
+const PAGE_KIND: Record<string, AddKind | "breaker" | null> = {
   "": null,
-  electrical: "outlet",
+  electrical: "breaker",
   paint: "paint",
   appliances: "appliance",
 };
@@ -100,8 +101,22 @@ export default function QuickAdd({
     <>
       {pageKind !== undefined && (
         <button
-          onClick={() => show(pageKind)}
-          aria-label={pageKind ? `Add ${OPTIONS.find((o) => o[0] === pageKind)![1].toLowerCase()}` : "Add something"}
+          onClick={() =>
+            pageKind === "breaker"
+              ? start(async () => {
+                  const r = await addBreakerAction(homeId);
+                  if (r.ok && r.id) focusBreakerWhenShown(Number(r.id));
+                  else if (!r.ok) setToast(r.error);
+                })
+              : show(pageKind)
+          }
+          aria-label={
+            pageKind === "breaker"
+              ? "Add a breaker"
+              : pageKind
+                ? `Add ${OPTIONS.find((o) => o[0] === pageKind)![1].toLowerCase()}`
+                : "Add something"
+          }
           className="fixed bottom-24 right-5 z-20 flex h-15 w-15 items-center justify-center rounded-full bg-orange-500 text-4xl leading-none text-white shadow-lg sm:bottom-6"
         >
           +

@@ -5,6 +5,8 @@ import { DEMO_USER, getHomeForEdit, saveNewHome, searchMyHomes } from "@/lib/dat
 import type { AddressMatch } from "@/lib/address";
 import type { CircuitItem, Job, PhotoKind, Quirk, Shutoff } from "@/lib/home";
 import {
+  addBreaker,
+  labelBreaker,
   addAppliance,
   addCircuitItem,
   addJob,
@@ -151,4 +153,28 @@ export async function importAppliancesAction(homeId: string, csv: string): Promi
 
 export async function findMyHomeAction(query: string): Promise<AddressMatch[]> {
   return searchMyHomes(DEMO_USER, String(query ?? ""));
+}
+
+export async function labelBreakerAction(homeId: string, position: number, label: string): Promise<Result> {
+  try {
+    const h = await getHomeForEdit(homeId);
+    if (!h) return { ok: false, error: "Home not found." };
+    labelBreaker(h, DEMO_USER, Number(position), String(label ?? ""));
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function addBreakerAction(homeId: string): Promise<Result> {
+  try {
+    const h = await getHomeForEdit(homeId);
+    if (!h) return { ok: false, error: "Home not found." };
+    const n = addBreaker(h, DEMO_USER);
+    refresh();
+    return { ok: true, id: String(n) };
+  } catch (e) {
+    return fail(e);
+  }
 }

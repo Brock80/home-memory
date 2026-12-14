@@ -1,5 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { addCircuitItem, addJob, addPaint, addPhoto, addQuirk, createHome, NotAllowedError } from "./mutations";
+import {
+  addBreaker,
+  addCircuitItem,
+  labelBreaker,
+  addJob,
+  addPaint,
+  addPhoto,
+  addQuirk,
+  createHome,
+  NotAllowedError,
+} from "./mutations";
 import { completion, type Home } from "./home";
 import { Tier1Error } from "./tiers";
 
@@ -162,5 +172,24 @@ describe("completion card", () => {
       description: "Ceiling",
     });
     expect(completion(h).items.find((i) => i.key === "outlets")?.done).toBe(true);
+  });
+});
+
+describe("breaker labels", () => {
+  const fresh = () =>
+    createHome("u1", { nickname: "Test", rooms: ["Kitchen"], shutoffs: [], panel: { breakerCount: 2 } }, "t");
+  it("labels, clears and adds breakers", () => {
+    const h = fresh();
+    labelBreaker(h, "u1", 1, "  Kitchen  ");
+    expect(h.breakers[0].label).toBe("Kitchen");
+    labelBreaker(h, "u1", 1, "");
+    expect(h.breakers[0].label).toBeUndefined();
+    expect(addBreaker(h, "u1")).toBe(3);
+  });
+  it("refuses codes, strangers and missing breakers", () => {
+    const h = fresh();
+    expect(() => labelBreaker(h, "u1", 1, "alarm code 1234")).toThrow();
+    expect(() => labelBreaker(h, "stranger", 1, "Kitchen")).toThrow(NotAllowedError);
+    expect(() => labelBreaker(h, "u1", 9, "Kitchen")).toThrow();
   });
 });

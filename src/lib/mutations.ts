@@ -61,6 +61,26 @@ export function addCircuitItem(h: Home, userId: string, breaker: number, item: C
   if (!b.label) b.label = item.room;
 }
 
+/** Sets what a breaker controls, as typed next to it on the panel. An empty label clears it. */
+export function labelBreaker(h: Home, userId: string, position: number, label: string) {
+  assertCanEdit(h, userId);
+  const v = label.trim().slice(0, 40);
+  if (v) assertCleanNote(v);
+  const b = h.breakers.find((x) => x.position === position);
+  if (!b) throw new Error("That breaker doesn't exist.");
+  b.label = v || undefined;
+  h.accessLog.push({ userId, action: `labeled breaker ${position}`, at: new Date() });
+}
+
+/** Adds the next numbered breaker slot and returns its number. */
+export function addBreaker(h: Home, userId: string): number {
+  assertCanEdit(h, userId);
+  if (h.breakers.length >= 60) throw new Error("A panel can have at most 60 breakers.");
+  const position = h.breakers.reduce((m, b) => Math.max(m, b.position), 0) + 1;
+  h.breakers.push({ position, items: [] });
+  return position;
+}
+
 /**
  * Stores a photo that the browser has already re-drawn (which drops location and camera data).
  * Server side we still refuse anything that isn't a plain JPEG or PNG data URL.

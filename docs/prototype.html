@@ -175,6 +175,18 @@ form.add input,form.add select,form.add textarea{width:100%;padding:10px 12px;bo
 .sugg{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .sugg li{display:flex;gap:12px;align-items:center;min-height:64px;padding:12px 20px;border-bottom:1px solid var(--line);cursor:pointer}.sugg li:last-child{border:0}.sugg li.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}.sugg .a{display:block;font-size:18px}.sugg svg{flex:none;opacity:.5}
 nav.side a.cur{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;background:var(--side2);margin:6px 0 10px;opacity:1}nav.side a.cur span{font-weight:600}nav.side a.cur small{opacity:.7;font-size:12px}
+.ppanel{max-width:620px;margin:0 auto;background:#5b6469;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.ptop{display:flex;justify-content:center;color:#eef2f3;font-size:13px;font-weight:600;padding:4px 0 10px;letter-spacing:.04em}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 8px minmax(0,1fr);gap:6px;margin-bottom:6px}
+.spine{background:#2b3134;border-radius:3px}
+.slot{display:flex;align-items:center;gap:6px;background:#3a4246;border-radius:8px;padding:6px;min-height:52px;cursor:text}
+.slot.r{flex-direction:row-reverse}.slot.empty{background:transparent}
+.slot .num{flex:none;width:24px;text-align:center;font-weight:700;color:#fff;font-size:15px}
+.slot .sw{flex:none;width:22px;height:16px;border-radius:3px;background:#15191b;position:relative}.slot .sw::after{content:"";position:absolute;top:3px;left:3px;width:9px;height:10px;border-radius:2px;background:#d9dfe2}
+.slot.r .sw::after{left:auto;right:3px}
+.blab{flex:1;min-width:0;min-height:40px;border:0;border-radius:6px;background:#f4f6f7;color:#14191b;font:inherit;font-size:16px;line-height:1.25;padding:9px 10px;resize:none;overflow:hidden;display:block;box-sizing:border-box}
+@media(max-width:560px){.slot .sw{display:none}.slot{padding:5px;gap:4px}.slot .num{width:20px;font-size:14px}.blab{font-size:15px;padding:8px}}.slot.r .blab{text-align:right}
+.blab::placeholder{color:#7a868c;font-style:italic}.blab:focus{outline:3px solid var(--acc);outline-offset:1px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -317,23 +329,16 @@ overview(){const h=S.h;
  ${open.length?`<div class="row" style="justify-content:space-between;margin:26px 0 10px"><h2 style="margin:0">Open issues</h2>${open.length>3?`<a href="#quirks">See all ${open.length}</a>`:''}</div>${open.slice(0,3).map(q=>`<div class="card" style="margin-bottom:10px"><b>${esc(q.area)}</b> <span class="mute" style="font-size:14px">· ${q.s==='watch'?'watching':'open'}</span><p style="margin:4px 0 0">${esc(q.t)}</p></div>`).join('')}`:''}
 `;
 },
-electrical(){const h=S.h,b=S.brk;
- const sel=h.breakers.find(x=>x.n===b);
- const all=h.breakers.flatMap(x=>x.it.map(i=>({room:i[0],k:i[1],l:i[2],g:i[3],n:x.n})));
- const rooms=h.rooms.filter(r=>all.some(i=>i.room===r));
- if(!rooms.includes(S.room))S.room=rooms[0];
- const ung=all.filter(i=>i.k==='Outlet'&&!i.g).length;
- const warn='<span class="warn-i" title="Ungrounded outlet"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 21h20L12 3zm-1 7h2v5h-2v-5zm0 7h2v2h-2v-2z"/></svg><span class="sr">Ungrounded outlet</span></span>';
- return `<div class="top"><div><h1>Electrical panel</h1><p class="sub">${esc(h.panel.brand)}, ${h.panel.amps}A main · ${esc(h.panel.where)}</p></div></div>
- ${ung?`<div class="card" style="background:light-dark(#fef3c7,#3b2a0a);margin-bottom:16px">${ung} outlets are ungrounded (marked with a warning sign). Use a surge protector for electronics there.</div>`:''}
- <div class="elec"><div class="card"><h2>Which room?</h2><div class="hscroll" style="margin-top:8px">${rooms.map(r=>`<button class="chip ${r===S.room?'on':''}" data-room="${esc(r)}" style="min-height:44px">${esc(r)}</button>`).join('')}</div>
- <ul class="items">${all.filter(i=>i.room===S.room).map(i=>`<li><span>${terms(i.l)}${i.k==='Outlet'&&!i.g?warn:''}<small>${esc(i.k)}</small></span><button class="bb ${i.n===b?'on':''}" data-b="${i.n}">Breaker ${i.n}</button></li>`).join('')}</ul></div>
- <div>${h.panel.photo?`<img class="thumb" src="${h.panel.photo}" alt="Panel label photo" style="margin-bottom:12px">`:''}<div class="panelbox"><div class="plabel"><span>${esc(h.panel.brand)}</span><span>Main ${h.panel.amps}A</span></div><div class="door">
- ${h.breakers.map(x=>`<button class="brk ${x.n===b?'on':''} ${b&&x.n!==b?'dim':''}" data-b="${x.n}" aria-pressed="${x.n===b}"><span class="sw"></span><span><b>${x.n}</b> ${esc(x.l)}</span></button>`).join('')}
- </div></div>
- <div id="bdet" style="margin-top:12px">${sel?`<div class="card" style="border:2px solid var(--acc);background:var(--bg)"><div class="row" style="justify-content:space-between"><h2>Breaker ${sel.n}${sel.a?` · ${sel.a} amps`:''}</h2><button class="btn ghost" id="clr">Close</button></div><p class="mute" style="margin:4px 0">${terms(sel.l)}</p>
-  ${sel.it.length?`<ul style="padding-left:18px;margin:6px 0 0">${sel.it.map(i=>`<li><b>${esc(i[0])}:</b> ${terms(i[2])}${i[1]==='Outlet'&&!i[3]?warn:''}</li>`).join('')}</ul>`:`<p>Nothing listed here. It's usually the second half of a ${terms('240V')} double breaker.</p>`}</div>`:'<p class="mute" style="font-size:14px">Tap a breaker to see what it runs.</p>'}</div></div></div>`;
+electrical(){const h=S.h,bs=[...h.breakers].sort((a,b)=>a.n-b.n),rows=Math.ceil((bs.at(-1)?.n||0)/2);
+ const lab=x=>x&&x.l!=='Not labeled yet'?x.l:'';
+ const slot=(n,side)=>{const x=bs.find(b=>b.n===n);if(!x)return `<div class="slot ${side} empty"></div>`;
+  return `<label class="slot ${side}"><span class="num">${n}</span><span class="sw" aria-hidden="true"></span><textarea class="blab" data-bl="${n}" rows="1" placeholder="Add label" maxlength="40" enterkeyhint="done" aria-label="Breaker ${n} label">${esc(lab(x))}</textarea></label>`};
+ return `<div class="top"><div><h1>Electrical panel</h1><p class="sub">${[h.panel.brand,h.panel.amps?h.panel.amps+'A main':'',h.panel.where].filter(Boolean).map(esc).join(' · ')}</p></div></div>
+ <div class="ppanel"><div class="ptop"><span>Main ${h.panel.amps||''}A</span></div>
+ ${Array.from({length:rows},(_,i)=>`<div class="prow">${slot(2*i+1,'l')}<span class="spine" aria-hidden="true"></span>${slot(2*i+2,'r')}</div>`).join('')}
+ </div><p class="mute" style="font-size:14px;margin-top:12px;text-align:center">Tap a breaker to type what it controls. It saves on its own.</p>`;
 },
+
 quirks(){const h=S.h;const f=S.qf;const list=h.quirks.filter(q=>f==='all'||q.s===f);
  const lab={open:'Open',watch:'Watching',fixed:'Fixed'};
  return top('Quirks & issues','The odd things about this house that are not fixed yet, and what to watch for.')+
@@ -396,14 +401,21 @@ function render(){
  let v=location.hash.slice(1);if(!R[v])v='start';
  $('.app').classList.toggle('bare',v==='start'||v==='find');
  setTimeout(()=>{if(v==='find')$('#addr')?.focus()});
+ if(v==='electrical'){fitLabels();requestAnimationFrame(fitLabels);document.fonts?.ready.then(fitLabels)}
  nav(v);const up={sharing:['settings','Settings'],transfer:['settings','Settings'],export:['settings','Settings'],import:['appliances','Appliances']}[v];
  $('#main').innerHTML=(up?`<a href="#${up[0]}" class="mute" style="display:inline-flex;min-height:44px;align-items:center;text-decoration:none;font-size:16px">‹ ${up[1]}</a>`:'')+R[v]();
  const tb=[['overview','Home','M3 11 12 4l9 7v9h-6v-6H9v6H3z'],['electrical','Electrical','M13 2 4 14h7l-1 8 9-12h-7z'],['paint','Paint','M4 4h13v5H4zM17 6h3v6h-8v3'],['reminders','Reminders','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['more','More','M4 7h16M4 12h16M4 17h16']];
  const inMore=!['overview','electrical','paint','reminders'].includes(v);
- const fk=FABK[v];$('#fab').hidden=fk===undefined;$('#fab').dataset.k=fk||'';$('#fab').setAttribute('aria-label',fk?'Add '+ADD.find(a=>a[0]===fk)[1].toLowerCase():'Add something');
+ const fk=FABK[v];$('#fab').hidden=fk===undefined;$('#fab').dataset.k=fk||'';$('#fab').setAttribute('aria-label',fk==='breaker'?'Add a breaker':fk?'Add '+ADD.find(a=>a[0]===fk)[1].toLowerCase():'Add something');
  $('#tabs').innerHTML=tb.map(([k,l,d])=>`<a href="#${k}" class="${k===v||(k==='more'&&inMore)?'on':''}" style="position:relative">${k==='reminders'&&due(S.h).length?`<span class="tbadge">${due(S.h).length}</span>`:''}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${l}</a>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;S.h=homes.find(x=>x.id===b.dataset.open);S.brk=null;S.q='';S.shut=null;S.room=null;if(location.hash==='#overview')render();else location.hash='overview'});
+document.addEventListener('change',e=>{const n=e.target.dataset?.bl;if(!n)return;const x=S.h.breakers.find(b=>b.n===+n);if(!x)return;const v=e.target.value.trim();if(T1.some(re=>re.test(v))){e.target.value=x.l==='Not labeled yet'?'':x.l;toast("Don't enter codes or passwords here");return}x.l=v||'Not labeled yet';S.h.log.unshift([new Date().toLocaleString(),'You',`Labeled breaker ${n}`]);toast('Saved')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.bl){e.preventDefault();e.target.blur()}});
+const fitLabels=()=>document.querySelectorAll('.blab').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});
+document.addEventListener('input',e=>{if(e.target.classList?.contains('blab')){e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'}});
+addEventListener('resize',fitLabels);
+function addBreaker(){const h=S.h,n=(h.breakers.reduce((m,b)=>Math.max(m,b.n),0))+1;h.breakers.push({n,a:'',l:'Not labeled yet',it:[]});render();const i=document.querySelector(`[data-bl="${n}"]`);i?.scrollIntoView({block:'center'});i?.focus()}
 document.addEventListener('input',e=>{if(e.target.id!=='addr')return;FQ.q=e.target.value;FQ.act=0;$('#fl').innerHTML=findList()});
 document.addEventListener('keydown',e=>{if(e.target.id!=='addr')return;const m=addrMatches(FQ.q);if(!m.length)return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();FQ.act=(FQ.act+(e.key==='ArrowDown'?1:-1)+m.length)%m.length;$('#fl').innerHTML=findList()}
@@ -567,7 +579,7 @@ R.photos=function(){const h=S.h;const all=[...h.shut.filter(x=>x.photo).map(x=>(
 const ADD=[['receipt','Scan a receipt','Snap it, then confirm the item'],['appliance','Appliance','Model, warranty, installer'],['photo','Photo','Shutoff, panel, paint can'],['paint','Paint color','Brand, name, code'],['job','Repair or renovation','What, when, which company'],['quirk','Quirk or issue','Something odd about the house'],['outlet','Outlet or light','Which breaker it is on']];
 let SH={kind:null,photo:null};
 // The + button adds the kind of thing the current page shows. Only Home offers the full menu; pages with nothing to add hide it.
-const FABK={overview:null,electrical:'outlet',paint:'paint',appliances:'appliance',photos:'photo',quirks:'quirk',work:'job'};
+const FABK={overview:null,electrical:'breaker',paint:'paint',appliances:'appliance',photos:'photo',quirks:'quirk',work:'job'};
 function sheet(kind){SH={kind,photo:null};drawSheet()}
 function closeSheet(){$('#sheet').innerHTML='';SH={kind:null,photo:null}}
 const APPF=rooms=>`<label>What is it?<input name="nm" required placeholder="Dishwasher, water heater…"></label><div class="two"><label>Brand<input name="br"></label><label>Model<input name="model"></label></div><div class="two"><label>Room<select name="room">${rooms}</select></label><label>Installed<input type="month" name="inst"></label></div><div class="two"><label>Warranty ends<input type="month" name="wEnd"></label><label>Service every<select name="every"><option value="0">No schedule</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">Year</option><option value="24">2 years</option></select></label></div><div class="two"><label>Installer or store<input name="by"></label><label>Their phone<input name="ph" type="tel"></label></div>`;
@@ -590,7 +602,7 @@ function drawSheet(){const h=S.h,k=SH.kind;const rooms=h.rooms.map(r=>`<option>$
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-sheet],[data-su],[data-suroom],[data-next],#fab');
  if(!t)return;
- if(t.id==='fab'){sheet(t.dataset.k||null);return}
+ if(t.id==='fab'){if(t.dataset.k==='breaker')addBreaker();else sheet(t.dataset.k||null);return}
  if(t.dataset.next){if(t.dataset.next==='setup'){location.hash='setup'}else sheet(t.dataset.next);return}
  if(t.dataset.sheet){if(t.dataset.sheet==='bg'&&e.target!==t)return;if(t.dataset.sheet==='close'||t.dataset.sheet==='bg')closeSheet();else sheet(t.dataset.sheet);return}
  if(t.dataset.suroom){const r=t.dataset.suroom;SU.rooms.has(r)?SU.rooms.delete(r):SU.rooms.add(r);render();return}
