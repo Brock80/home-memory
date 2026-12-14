@@ -70,7 +70,7 @@ function Strip({
   };
 
   const name = slot.double ? `Breakers ${slot.position} and ${slot.position + 2}` : `Breaker ${slot.position}`;
-  const cls = `block w-full min-w-0 resize-none overflow-hidden border-0 border-b border-[#d9d0bb] bg-[#f7f2e6] p-2 text-[15px] leading-tight text-neutral-900 focus:bg-white focus:outline-3 focus:-outline-offset-3 focus:outline-brand ${side === "r" ? "rounded-r-md text-right" : "rounded-l-md"}`;
+  const cls = `block w-full min-w-0 resize-none overflow-hidden border-0 border-b border-[#d9d0bb] bg-[#f7f2e6] p-2 text-[15px] leading-tight text-neutral-900 focus:bg-white focus:outline-3 focus:-outline-offset-3 focus:outline-brand-text ${side === "r" ? "rounded-r-md text-right" : "rounded-l-md"}`;
   return (
     <div className="relative min-w-0" style={style}>
       {canEdit ? (

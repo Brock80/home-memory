@@ -2,15 +2,16 @@
 
 /*
  * Warm home palette. A paper-white ground and warm charcoal ink are easier on the eyes than pure
- * white and black. Evergreen marks actions; terracotta is kept for the + button and alerts.
+ * white and black. Orange marks actions; terracotta is kept for the + button and alerts.
  * Tailwind's slate scale is remapped to warm neutrals so every grey in the app warms up at once.
  */
 :root {
   --background: #fbf9f6;
   --foreground: #2a2622;
-  --brand: #2e6b5e;
-  --brand-ink: #ffffff;
-  --brand-soft: #e6f0ec;
+  --brand: #eb9d26;
+  --brand-ink: #2a2622;
+  --brand-text: #8f5400;
+  --brand-soft: #fcefd9;
   --accent: #c8573e;
   --accent-ink: #ffffff;
   --danger: #b5452f;
@@ -20,9 +21,10 @@
   :root {
     --background: #171513;
     --foreground: #eee8e0;
-    --brand: #86c9b5;
-    --brand-ink: #10201b;
-    --brand-soft: #1c2e29;
+    --brand: #eb9d26;
+    --brand-ink: #1f1608;
+    --brand-text: #f2b04e;
+    --brand-soft: #33281a;
     --accent: #e98a72;
     --accent-ink: #1f0f0a;
     --danger: #f0a08c;
@@ -34,6 +36,7 @@
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
+  --color-brand-text: var(--brand-text);
   --color-brand-soft: var(--brand-soft);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);

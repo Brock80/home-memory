@@ -14,7 +14,7 @@ export const metadata = { title: "About Home Memory" };
 export default function About() {
   return (
     <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
-      <section className="rounded-3xl bg-[#24574c] p-8 text-white sm:p-14">
+      <section className="rounded-3xl bg-[#3a2a12] p-8 text-white sm:p-14">
         <h1 className="max-w-[16ch] text-4xl font-bold leading-tight sm:text-5xl">
           The owner&apos;s manual your house never came with
         </h1>

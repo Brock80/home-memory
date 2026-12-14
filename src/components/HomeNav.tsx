@@ -47,7 +47,7 @@ export default function HomeNav({ id, current, due = 0 }: { id: string; current:
             key={k}
             href={`/homes/${id}${k ? `/${k}` : ""}`}
             aria-current={k === current ? "page" : undefined}
-            className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium ${k === current ? "text-brand" : "opacity-70"}`}
+            className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium ${k === current ? "text-brand-text" : "opacity-70"}`}
           >
             <svg
               aria-hidden="true"

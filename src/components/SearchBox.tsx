@@ -41,13 +41,13 @@ export default function SearchBox({ index, ask }: { index: SearchEntry[]; ask?: 
           placeholder="Search or ask: water shutoff, bedroom paint…"
           autoComplete="off"
           enterKeyHint="search"
-          className="h-14 w-full rounded-2xl border-2 border-slate-200 bg-white pl-12 pr-4 text-lg shadow-sm outline-none focus:border-brand dark:border-slate-700 dark:bg-slate-900"
+          className="h-14 w-full rounded-2xl border-2 border-slate-200 bg-white pl-12 pr-4 text-lg shadow-sm outline-none focus:border-brand-text dark:border-slate-700 dark:bg-slate-900"
         />
       </div>
 
       {reply && (
         <div aria-live="polite" className="mt-3 rounded-2xl bg-brand-soft p-4">
-          <span className="block text-xs font-bold text-brand">Answer from your records</span>
+          <span className="block text-xs font-bold text-brand-text">Answer from your records</span>
           {reply}
         </div>
       )}
@@ -63,7 +63,7 @@ export default function SearchBox({ index, ask }: { index: SearchEntry[]; ask?: 
           {results.map((r, i) => (
             <li key={i}>
               <Link href={r.href} className="block p-4 hover:bg-slate-50 dark:hover:bg-slate-800">
-                <span className="text-xs font-semibold uppercase text-brand">{LABEL[r.section]}</span>
+                <span className="text-xs font-semibold uppercase text-brand-text">{LABEL[r.section]}</span>
                 <span className="block font-semibold">{r.title}</span>
                 <span className="block text-sm opacity-75">{r.detail}</span>
               </Link>

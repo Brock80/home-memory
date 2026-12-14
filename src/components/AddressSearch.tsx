@@ -87,7 +87,7 @@ export default function AddressSearch() {
           }
         }}
         placeholder="Start typing the address"
-        className="min-h-15 w-full rounded-2xl border-2 border-slate-300 bg-white px-5 text-lg outline-none focus:border-brand dark:border-slate-600 dark:bg-slate-900"
+        className="min-h-15 w-full rounded-2xl border-2 border-slate-300 bg-white px-5 text-lg outline-none focus:border-brand-text dark:border-slate-600 dark:bg-slate-900"
       />
 
       {shown.length > 0 && (

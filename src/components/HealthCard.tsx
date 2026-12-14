@@ -19,7 +19,7 @@ export default function HealthCard({
   /** Extra content under the bars, such as the basics still missing. */
   children?: ReactNode;
 }) {
-  const color = score >= 80 ? "#3e8e6a" : score >= 60 ? "#d9a13b" : "#c8573e";
+  const color = score >= 60 ? "#eb9d26" : "#c8573e";
   const bar = (label: string, v: number) => (
     <div className="grid grid-cols-[7.5em_minmax(0,1fr)_3em] items-center gap-2 text-sm">
       <span>{label}</span>
