@@ -648,7 +648,7 @@ R.setup=function(){const st=SU.step;const bar=`<div class="steps" aria-label="St
 const BRANDS=['Sherwin-Williams','Benjamin Moore','Behr','Valspar','PPG','Farrow & Ball','Clark+Kensington','Dunn-Edwards'];
 function finishSetup(){const id='h'+Date.now();const n=+SU.panel.count||0;
  const h={id,name:SU.name.trim()||'My home',addr:(SU.addr||'').trim(),built:'',rooms:[...SU.rooms],panel:{brand:SU.panel.brand||'Panel',amps:+SU.panel.amps,where:SU.panel.where||'',photo:SU.panel.photo},
-  breakers:Array.from({length:n},(_,i)=>({n:i+1,a:'',l:'Not labeled yet',it:[]})),quirks:[],work:[],
+  breakers:Array.from({length:Math.max(n,42)},(_,i)=>({n:i+1,a:'',l:'',it:[]})),pub:{on:false,ok:false,show:{app:true,paint:true,work:true,panel:true,quirks:false}},req:[],quirks:[],work:[],
   paint:SU.paint.nm||SU.paint.br?[{room:SU.paint.room||[...SU.rooms][0],surf:SU.paint.surface,br:SU.paint.br,nm:SU.paint.nm,code:SU.paint.code,sh:SU.paint.sh,hex:SU.paint.hex,buy:'',left:'',photo:SU.paint.photo}]:[],
   shut:Object.entries(SU.shut).map(([k,v])=>({k,where:(v.where||'').trim(),photo:v.photo})),photos:[],app:[],tasks:DEFAULT_TASKS.map(t=>({...t,last:''})),share:[],log:[[new Date().toLocaleString(),'You','Created home record']]};
  homes.push(h);S.h=h;S.q='';S.shut=null;S.room=null;S.brk=null;SU.step=0;location.hash='overview';render();toast('Home created');}
